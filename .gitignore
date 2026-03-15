@@ -2,6 +2,7 @@
 __pycache__/
 *.py[cod]
 *$py.class
+*.so
 *.egg-info/
 *.egg
 dist/
@@ -19,6 +20,16 @@ env/
 .pytest_cache/
 .coverage
 htmlcov/
+
+# Environment / secrets
+.env
+.env.*
+
+# Terraform (test artifacts)
+*.tfstate
+*.tfstate.backup
+.terraform/
+.terraform.lock.hcl
 
 # IDE
 .vscode/

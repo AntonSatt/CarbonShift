@@ -148,6 +148,166 @@ def _map_aws_nat_gateway(config: dict[str, Any]) -> ResourceSpec:
     )
 
 
+def _map_aws_ebs_volume(config: dict[str, Any]) -> ResourceSpec:
+    """Map aws_ebs_volume to ResourceSpec."""
+    volume_type = config.get("type", "gp3")
+    storage_type = StorageType.HDD if volume_type in ("sc1", "st1", "standard") else StorageType.SSD
+
+    return ResourceSpec(
+        name=config.get("tags", {}).get("Name", "ebs-volume"),
+        resource_type=ResourceType.STORAGE,
+        provider=CloudProvider.AWS,
+        region=_extract_region(config),
+        terraform_type="aws_ebs_volume",
+        storage_gb=float(config.get("size", 20)),
+        storage_type=storage_type,
+    )
+
+
+def _map_aws_efs_file_system(config: dict[str, Any]) -> ResourceSpec:
+    """Map aws_efs_file_system to ResourceSpec.
+
+    EFS doesn't have a provisioned size — we use an estimate like S3.
+    """
+    return ResourceSpec(
+        name=config.get("tags", {}).get("Name", "efs"),
+        resource_type=ResourceType.STORAGE,
+        provider=CloudProvider.AWS,
+        region=_extract_region(config),
+        terraform_type="aws_efs_file_system",
+        storage_gb=float(config.get("_estimated_size_gb", 50)),
+        storage_type=StorageType.SSD,
+    )
+
+
+def _map_aws_dynamodb_table(config: dict[str, Any]) -> ResourceSpec:
+    """Map aws_dynamodb_table to ResourceSpec.
+
+    DynamoDB is modelled as a database with compute proportional to
+    provisioned capacity units.  For on-demand tables we use a default
+    estimate.  Each 1000 WCU+RCU is approximated as ~1 vCPU.
+    """
+    billing_mode = config.get("billing_mode", "PROVISIONED")
+
+    if billing_mode == "PAY_PER_REQUEST":
+        # On-demand: use a conservative default
+        estimated_vcpus = 2
+    else:
+        read_cap = int(config.get("read_capacity", 5))
+        write_cap = int(config.get("write_capacity", 5))
+        estimated_vcpus = max(1, (read_cap + write_cap) // 1000)
+
+    return ResourceSpec(
+        name=config.get("name", "dynamodb-table"),
+        resource_type=ResourceType.DATABASE,
+        provider=CloudProvider.AWS,
+        region=_extract_region(config),
+        terraform_type="aws_dynamodb_table",
+        vcpus=estimated_vcpus,
+        memory_gb=estimated_vcpus * 4.0,  # rough estimate
+        storage_gb=float(config.get("_estimated_storage_gb", 10)),
+        storage_type=StorageType.SSD,
+    )
+
+
+def _map_aws_elasticache_cluster(config: dict[str, Any]) -> ResourceSpec:
+    """Map aws_elasticache_cluster to ResourceSpec."""
+    node_type = config.get("node_type", "cache.t3.micro")
+    num_nodes = int(config.get("num_cache_nodes", 1))
+
+    spec = AWS_INSTANCE_TYPES.get(node_type)
+    vcpus = (spec.vcpus if spec else 2) * num_nodes
+    memory_gb = (spec.memory_gb if spec else 6.38) * num_nodes
+
+    return ResourceSpec(
+        name=config.get("cluster_id", node_type),
+        resource_type=ResourceType.DATABASE,
+        provider=CloudProvider.AWS,
+        region=_extract_region(config),
+        terraform_type="aws_elasticache_cluster",
+        instance_type=node_type,
+        vcpus=vcpus,
+        memory_gb=memory_gb,
+        storage_gb=0.0,  # in-memory, no persistent storage
+        storage_type=StorageType.SSD,
+    )
+
+
+def _map_aws_ecs_service(config: dict[str, Any]) -> ResourceSpec:
+    """Map aws_ecs_service to ResourceSpec.
+
+    For Fargate launch type, uses the CPU/memory from the task definition.
+    For EC2 launch type, the underlying instances are counted separately,
+    so we return a lightweight estimate for the service overhead only.
+    """
+    launch_type = config.get("launch_type", "FARGATE")
+    desired_count = int(config.get("desired_count", 1))
+
+    if launch_type == "FARGATE":
+        # Fargate CPU units: 256 (.25 vCPU) to 16384 (16 vCPU)
+        cpu_units = int(config.get("_task_cpu", 256))
+        memory_mb = int(config.get("_task_memory", 512))
+        vcpus = max(1, (cpu_units * desired_count) // 1024)
+        memory_gb = (memory_mb * desired_count) / 1024.0
+    else:
+        # EC2 launch type — instances counted via aws_instance
+        vcpus = desired_count
+        memory_gb = desired_count * 2.0
+
+    return ResourceSpec(
+        name=config.get("name", config.get("service_name", "ecs-service")),
+        resource_type=ResourceType.COMPUTE,
+        provider=CloudProvider.AWS,
+        region=_extract_region(config),
+        terraform_type="aws_ecs_service",
+        vcpus=vcpus,
+        memory_gb=memory_gb,
+    )
+
+
+def _map_aws_eks_node_group(config: dict[str, Any]) -> ResourceSpec:
+    """Map aws_eks_node_group to ResourceSpec.
+
+    Models the node group's compute capacity based on instance types
+    and scaling configuration.
+    """
+    instance_types = config.get("instance_types", ["t3.medium"])
+    instance_type = instance_types[0] if instance_types else "t3.medium"
+    spec = AWS_INSTANCE_TYPES.get(instance_type)
+
+    # Get desired node count from scaling_config
+    scaling = config.get("scaling_config", {})
+    if isinstance(scaling, list) and scaling:
+        scaling = scaling[0]
+    desired_size = int(scaling.get("desired_size", 2)) if scaling else 2
+
+    per_node_vcpus = spec.vcpus if spec else 2
+    per_node_memory = spec.memory_gb if spec else 8.0
+
+    return ResourceSpec(
+        name=config.get("node_group_name", "eks-nodes"),
+        resource_type=ResourceType.COMPUTE,
+        provider=CloudProvider.AWS,
+        region=_extract_region(config),
+        terraform_type="aws_eks_node_group",
+        instance_type=instance_type,
+        vcpus=per_node_vcpus * desired_size,
+        memory_gb=per_node_memory * desired_size,
+    )
+
+
+def _map_aws_cloudfront_distribution(config: dict[str, Any]) -> ResourceSpec:
+    """Map aws_cloudfront_distribution to ResourceSpec."""
+    return ResourceSpec(
+        name=config.get("comment", config.get("id", "cloudfront")),
+        resource_type=ResourceType.NETWORKING,
+        provider=CloudProvider.AWS,
+        region=_extract_region(config),
+        terraform_type="aws_cloudfront_distribution",
+        monthly_data_transfer_gb=float(config.get("_estimated_monthly_gb", 5000)),
+    )
+
+
 def _extract_region(config: dict[str, Any]) -> str:
     """Extract AWS region from resource config.
 
@@ -178,6 +338,13 @@ _TF_RESOURCE_MAPPERS: dict[str, Any] = {
     "aws_lb": _map_aws_lb,
     "aws_alb": _map_aws_lb,
     "aws_nat_gateway": _map_aws_nat_gateway,
+    "aws_ebs_volume": _map_aws_ebs_volume,
+    "aws_efs_file_system": _map_aws_efs_file_system,
+    "aws_dynamodb_table": _map_aws_dynamodb_table,
+    "aws_elasticache_cluster": _map_aws_elasticache_cluster,
+    "aws_ecs_service": _map_aws_ecs_service,
+    "aws_eks_node_group": _map_aws_eks_node_group,
+    "aws_cloudfront_distribution": _map_aws_cloudfront_distribution,
 }
 
 # Resource types we can handle

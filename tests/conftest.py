@@ -51,6 +51,53 @@ SAMPLE_TERRAFORM_SHOW_JSON = {
                         "region": "eu-central-1",
                     },
                 },
+                {
+                    "address": "aws_ebs_volume.data",
+                    "type": "aws_ebs_volume",
+                    "values": {
+                        "type": "gp3",
+                        "size": 500,
+                        "availability_zone": "eu-central-1a",
+                        "tags": {"Name": "data-volume"},
+                    },
+                },
+                {
+                    "address": "aws_dynamodb_table.sessions",
+                    "type": "aws_dynamodb_table",
+                    "values": {
+                        "name": "sessions",
+                        "billing_mode": "PAY_PER_REQUEST",
+                    },
+                },
+                {
+                    "address": "aws_elasticache_cluster.cache",
+                    "type": "aws_elasticache_cluster",
+                    "values": {
+                        "cluster_id": "app-cache",
+                        "node_type": "cache.r5.large",
+                        "num_cache_nodes": 2,
+                        "availability_zone": "eu-central-1a",
+                    },
+                },
+                {
+                    "address": "aws_ecs_service.api",
+                    "type": "aws_ecs_service",
+                    "values": {
+                        "name": "api",
+                        "launch_type": "FARGATE",
+                        "desired_count": 2,
+                        "_task_cpu": 512,
+                        "_task_memory": 1024,
+                    },
+                },
+                {
+                    "address": "aws_cloudfront_distribution.cdn",
+                    "type": "aws_cloudfront_distribution",
+                    "values": {
+                        "comment": "main-cdn",
+                        "_estimated_monthly_gb": 8000,
+                    },
+                },
             ]
         }
     },

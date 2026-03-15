@@ -13,13 +13,14 @@ class TestParseShowJson:
     def test_parses_resources(self, sample_terraform_json: Path):
         resources = parse_terraform_json(sample_terraform_json)
 
-        assert len(resources) == 4  # 2 instances + 1 db + 1 s3
+        assert len(resources) == 9  # 2 instances + 2 db + 2 storage + 1 ecs + 1 s3 + 1 cdn
 
         # Check instance types are mapped
         types = {r.resource_type for r in resources}
         assert ResourceType.COMPUTE in types
         assert ResourceType.DATABASE in types
         assert ResourceType.STORAGE in types
+        assert ResourceType.NETWORKING in types
 
     def test_extracts_instance_type(self, sample_terraform_json: Path):
         resources = parse_terraform_json(sample_terraform_json)
