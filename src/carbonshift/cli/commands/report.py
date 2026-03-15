@@ -1,0 +1,83 @@
+"""carbonshift report — generate a detailed carbon report."""
+
+from pathlib import Path
+from typing import Annotated
+
+import typer
+from rich.console import Console
+
+from carbonshift.core.calculators.carbon import calculate_carbon
+from carbonshift.core.calculators.equivalencies import kg_co2_to_equivalencies
+from carbonshift.core.models import ScanResult
+from carbonshift.exceptions import CarbonShiftError
+from carbonshift.formatters.json_fmt import format_json
+from carbonshift.formatters.markdown import format_markdown
+from carbonshift.formatters.table import format_table
+from carbonshift.parsers.terraform import parse_terraform_json
+
+console = Console(stderr=True)
+
+
+def report(
+    terraform: Annotated[
+        Path,
+        typer.Option(
+            "--terraform",
+            "-t",
+            help="Path to Terraform JSON file or .tfstate file.",
+            exists=True,
+            readable=True,
+        ),
+    ],
+    format: Annotated[
+        str,
+        typer.Option(
+            "--format",
+            "-f",
+            help="Output format: table, json, or markdown.",
+        ),
+    ] = "table",
+) -> None:
+    """Generate a detailed carbon emissions report."""
+    try:
+        resources = parse_terraform_json(terraform)
+    except CarbonShiftError as e:
+        console.print(f"[red]Error:[/red] {e}")
+        raise typer.Exit(code=1) from e
+
+    if not resources:
+        console.print("[yellow]No supported resources found.[/yellow]")
+        raise typer.Exit(code=0)
+
+    estimates = []
+    for spec in resources:
+        try:
+            estimate = calculate_carbon(spec)
+            estimates.append(estimate)
+        except CarbonShiftError as e:
+            console.print(f"[yellow]Warning:[/yellow] Skipping {spec.name}: {e}")
+
+    result = ScanResult(
+        resources=estimates,
+        total_carbon_kg_per_month=sum(e.total_carbon_kg_per_month for e in estimates),
+        total_operational_kwh_per_month=sum(e.operational_kwh_per_month for e in estimates),
+        resource_count=len(estimates),
+        source_file=str(terraform),
+    )
+
+    # Output the main table/report
+    if format == "json":
+        typer.echo(format_json(result))
+    elif format == "markdown":
+        typer.echo(format_markdown(result))
+    else:
+        format_table(result)
+
+        # Add equivalencies for table output
+        if result.total_carbon_kg_per_month > 0:
+            out = Console()
+            out.print("[bold]What does this mean?[/bold]\n")
+            equivalencies = kg_co2_to_equivalencies(result.total_carbon_kg_per_month)
+            for equiv in equivalencies.values():
+                out.print(f"  {equiv}")
+            out.print()
