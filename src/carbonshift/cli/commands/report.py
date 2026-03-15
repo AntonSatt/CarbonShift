@@ -7,6 +7,7 @@ import typer
 from rich.console import Console
 
 from carbonshift.core.calculators.carbon import calculate_carbon
+from carbonshift.core.calculators.cost import estimate_cost
 from carbonshift.core.calculators.equivalencies import kg_co2_to_equivalencies
 from carbonshift.core.models import ScanResult
 from carbonshift.exceptions import CarbonShiftError
@@ -50,9 +51,16 @@ def report(
         raise typer.Exit(code=0)
 
     estimates = []
+    total_cost = 0.0
     for spec in resources:
         try:
             estimate = calculate_carbon(spec)
+            cost = estimate_cost(spec)
+            if cost.monthly_usd > 0:
+                estimate = estimate.model_copy(
+                    update={"estimated_monthly_cost_usd": cost.monthly_usd}
+                )
+                total_cost += cost.monthly_usd
             estimates.append(estimate)
         except CarbonShiftError as e:
             console.print(f"[yellow]Warning:[/yellow] Skipping {spec.name}: {e}")
@@ -61,6 +69,7 @@ def report(
         resources=estimates,
         total_carbon_kg_per_month=sum(e.total_carbon_kg_per_month for e in estimates),
         total_operational_kwh_per_month=sum(e.operational_kwh_per_month for e in estimates),
+        total_estimated_cost_usd=round(total_cost, 2) if total_cost > 0 else None,
         resource_count=len(estimates),
         source_file=str(terraform),
     )

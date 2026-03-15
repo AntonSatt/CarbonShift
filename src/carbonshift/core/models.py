@@ -75,6 +75,18 @@ class CarbonEstimate(BaseModel):
 
     # Grid info
     grid_intensity_gco2_per_kwh: float = 0.0
+    grid_intensity_source: str = "static"  # "static" or "live"
+
+    # Cost
+    estimated_monthly_cost_usd: float | None = None
+
+
+class CostEstimate(BaseModel):
+    """Cost estimate for a single resource."""
+
+    resource_name: str
+    monthly_usd: float = 0.0
+    source: str = "static"  # "static", "live", or "unsupported"
 
 
 class RegionComparison(BaseModel):
@@ -93,6 +105,8 @@ class ScanResult(BaseModel):
     resources: list[CarbonEstimate] = Field(default_factory=list)
     total_carbon_kg_per_month: float = 0.0
     total_operational_kwh_per_month: float = 0.0
+    total_estimated_cost_usd: float | None = None
     resource_count: int = 0
     provider: CloudProvider | None = None
     source_file: str = ""
+    grid_intensity_source: str = "static"
