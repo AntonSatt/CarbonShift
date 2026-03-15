@@ -1,0 +1,68 @@
+name: "CarbonShift"
+description: "Analyze carbon emissions of cloud infrastructure from Terraform"
+branding:
+  icon: "cloud"
+  color: "green"
+
+inputs:
+  terraform_dir:
+    description: "Path to directory containing Terraform JSON (unused if before/after provided)"
+    required: false
+    default: ""
+  terraform_json_before:
+    description: "Path to Terraform JSON representing the base state (for diff mode)"
+    required: false
+    default: ""
+  terraform_json_after:
+    description: "Path to Terraform JSON representing the head state (for diff mode)"
+    required: false
+    default: ""
+  carbon_budget:
+    description: "Maximum allowed carbon delta in kg CO2e/month (fails the check if exceeded)"
+    required: false
+    default: ""
+  comment_on_pr:
+    description: "Post results as a PR comment (requires PR context)"
+    required: false
+    default: "true"
+  version:
+    description: "CarbonShift version to install"
+    required: false
+    default: "latest"
+
+outputs:
+  total_carbon_kg:
+    description: "Total carbon emissions in kg CO2e/month"
+    value: ${{ steps.run.outputs.total_carbon_kg }}
+  diff_carbon_kg:
+    description: "Carbon delta in kg CO2e/month (diff mode only)"
+    value: ${{ steps.run.outputs.diff_carbon_kg }}
+
+runs:
+  using: "composite"
+  steps:
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: "3.10"
+
+    - name: Install CarbonShift
+      shell: bash
+      run: |
+        if [ "${{ inputs.version }}" = "latest" ]; then
+          pip install carbonshift
+        else
+          pip install "carbonshift==${{ inputs.version }}"
+        fi
+
+    - name: Run CarbonShift
+      id: run
+      shell: bash
+      env:
+        INPUT_TERRAFORM_DIR: ${{ inputs.terraform_dir }}
+        INPUT_BEFORE: ${{ inputs.terraform_json_before }}
+        INPUT_AFTER: ${{ inputs.terraform_json_after }}
+        INPUT_BUDGET: ${{ inputs.carbon_budget }}
+        INPUT_COMMENT: ${{ inputs.comment_on_pr }}
+        GH_TOKEN: ${{ github.token }}
+      run: bash ${{ github.action_path }}/scripts/run.sh

@@ -110,3 +110,34 @@ class ScanResult(BaseModel):
     provider: CloudProvider | None = None
     source_file: str = ""
     grid_intensity_source: str = "static"
+
+
+class DiffStatus(str, Enum):
+    ADDED = "added"
+    REMOVED = "removed"
+    CHANGED = "changed"
+    UNCHANGED = "unchanged"
+
+
+class ResourceDiff(BaseModel):
+    """Per-resource before/after carbon comparison."""
+
+    resource_name: str
+    status: DiffStatus
+    before_carbon_kg_per_month: float = 0.0
+    after_carbon_kg_per_month: float = 0.0
+    change_carbon_kg_per_month: float = 0.0
+
+
+class DiffResult(BaseModel):
+    """Aggregate diff of two infrastructure scans."""
+
+    resource_diffs: list[ResourceDiff] = Field(default_factory=list)
+    before_total_kg: float = 0.0
+    after_total_kg: float = 0.0
+    delta_kg: float = 0.0
+    delta_pct: float | None = None
+    added_count: int = 0
+    removed_count: int = 0
+    changed_count: int = 0
+    unchanged_count: int = 0

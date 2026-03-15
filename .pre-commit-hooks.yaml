@@ -1,0 +1,8 @@
+- id: carbonshift-scan
+  name: CarbonShift Carbon Scan
+  description: Check carbon emissions of Terraform infrastructure
+  entry: carbonshift scan --terraform
+  language: python
+  files: \.tf\.json$|\.tfstate$
+  pass_filenames: true
+  additional_dependencies: ["carbonshift"]

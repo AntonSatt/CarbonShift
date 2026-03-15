@@ -4,6 +4,7 @@ import typer
 
 from carbonshift import __version__
 from carbonshift.cli.commands.compare import compare
+from carbonshift.cli.commands.diff import diff
 from carbonshift.cli.commands.report import report
 from carbonshift.cli.commands.scan import scan
 
@@ -16,6 +17,7 @@ app = typer.Typer(
 app.command()(scan)
 app.command()(compare)
 app.command()(report)
+app.command()(diff)
 
 
 def version_callback(value: bool) -> None:
