@@ -14,21 +14,22 @@ pip install carbonshift
 
 ## Quick Start
 
-Run these commands inside an existing Terraform project (a directory with `.tf` files that has been initialized with `terraform init`):
+Try it with the included example:
 
 ```bash
-# Generate Terraform JSON from your project
+carbonshift scan --terraform examples/aws-web-app/plan.json
+carbonshift compare --terraform examples/aws-web-app/plan.json
+carbonshift report --terraform examples/aws-web-app/plan.json --format markdown
+```
+
+Or use your own Terraform project:
+
+```bash
+# In a directory with .tf files
+terraform init
 terraform plan -out=tfplan
 terraform show -json tfplan > plan.json
-
-# Scan for carbon emissions
 carbonshift scan --terraform plan.json
-
-# Compare regions
-carbonshift compare --terraform plan.json
-
-# Generate a report
-carbonshift report --terraform plan.json --format markdown
 ```
 
 ## Development

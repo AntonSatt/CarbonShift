@@ -31,6 +31,7 @@ htmlcov/
 .terraform/
 .terraform.lock.hcl
 plan.json
+tfplan
 
 # IDE
 .vscode/
