@@ -33,6 +33,19 @@ dev = [
     "ruff",
     "mypy",
 ]
+aws = ["boto3>=1.28"]
+azure = [
+    "azure-mgmt-resource>=23.0",
+    "azure-mgmt-compute>=30.0",
+    "azure-mgmt-storage>=21.0",
+    "azure-identity>=1.14",
+]
+gcp = [
+    "google-cloud-compute>=1.14",
+    "google-cloud-storage>=2.10",
+    "google-cloud-sql>=1.0",
+]
+all-clouds = ["carbonshift[aws,azure,gcp]"]
 
 [project.scripts]
 carbonshift = "carbonshift.cli.app:app"

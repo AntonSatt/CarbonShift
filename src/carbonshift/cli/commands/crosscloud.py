@@ -29,6 +29,13 @@ def crosscloud(
             readable=True,
         ),
     ],
+    live_pricing: Annotated[
+        bool,
+        typer.Option(
+            "--live-pricing",
+            help="Use live cloud pricing APIs for current prices.",
+        ),
+    ] = False,
 ) -> None:
     """Compare carbon emissions of infrastructure across all cloud providers."""
     try:
@@ -41,6 +48,13 @@ def crosscloud(
         console.print("[yellow]No supported resources found.[/yellow]")
         raise typer.Exit(code=0)
 
+    # Set up live pricing client if requested
+    pricing_client = None
+    if live_pricing:
+        from carbonshift.core.clients.pricing import PricingClient
+
+        pricing_client = PricingClient()
+
     # Determine the current provider and region from resources
     current_provider = resources[0].provider
     current_region = resources[0].region
@@ -52,7 +66,7 @@ def crosscloud(
         try:
             est = calculate_carbon(spec)
             current_carbon_kg += est.total_carbon_kg_per_month
-            cost_est = estimate_cost(spec)
+            cost_est = estimate_cost(spec, pricing_client=pricing_client)
             if cost_est.monthly_usd > 0:
                 current_cost += cost_est.monthly_usd
         except CarbonShiftError:
@@ -99,7 +113,7 @@ def crosscloud(
             try:
                 est = calculate_carbon(moved_spec)
                 target_carbon_kg += est.total_carbon_kg_per_month
-                cost_est = estimate_cost(moved_spec)
+                cost_est = estimate_cost(moved_spec, pricing_client=pricing_client)
                 if cost_est.monthly_usd > 0:
                     target_cost += cost_est.monthly_usd
             except CarbonShiftError:

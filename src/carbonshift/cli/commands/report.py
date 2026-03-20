@@ -38,6 +38,20 @@ def report(
             help="Output format: table, json, or markdown.",
         ),
     ] = "table",
+    live_pricing: Annotated[
+        bool,
+        typer.Option(
+            "--live-pricing",
+            help="Use live cloud pricing APIs for current prices.",
+        ),
+    ] = False,
+    insights: Annotated[
+        bool,
+        typer.Option(
+            "--insights",
+            help="Append AI-powered sustainability recommendations.",
+        ),
+    ] = False,
 ) -> None:
     """Generate a detailed carbon emissions report."""
     try:
@@ -50,12 +64,19 @@ def report(
         console.print("[yellow]No supported resources found.[/yellow]")
         raise typer.Exit(code=0)
 
+    # Set up live pricing client if requested
+    pricing_client = None
+    if live_pricing:
+        from carbonshift.core.clients.pricing import PricingClient
+
+        pricing_client = PricingClient()
+
     estimates = []
     total_cost = 0.0
     for spec in resources:
         try:
             estimate = calculate_carbon(spec)
-            cost = estimate_cost(spec)
+            cost = estimate_cost(spec, pricing_client=pricing_client)
             if cost.monthly_usd > 0:
                 estimate = estimate.model_copy(
                     update={"estimated_monthly_cost_usd": cost.monthly_usd}
@@ -90,3 +111,20 @@ def report(
             for equiv in equivalencies.values():
                 out.print(f"  {equiv}")
             out.print()
+
+    # AI insights
+    if insights:
+        from carbonshift.core.clients.llm import LLMClient
+        from carbonshift.core.insights import prepare_insight_context
+        from carbonshift.formatters.insights import format_insights
+
+        llm_client = LLMClient()
+        if llm_client.is_configured:
+            context = prepare_insight_context(result)
+            ai_output = llm_client.generate_insights(result, context)
+            format_insights(ai_output)
+        else:
+            console.print(
+                "[yellow]Warning:[/yellow] --insights requested but no API key set. "
+                "Set ANTHROPIC_API_KEY or OPENAI_API_KEY."
+            )

@@ -6,6 +6,8 @@ will override these when available.
 
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
 from carbonshift.core.data.coefficients import HOURS_PER_MONTH
 from carbonshift.core.data.pricing import (
     AWS_CLOUDFRONT_PER_GB,
@@ -59,9 +61,25 @@ from carbonshift.core.models import (
     ResourceType,
 )
 
+if TYPE_CHECKING:
+    from carbonshift.core.clients.pricing import PricingClient
 
-def estimate_cost(spec: ResourceSpec) -> CostEstimate:
-    """Estimate monthly cost for a resource."""
+
+def estimate_cost(
+    spec: ResourceSpec,
+    pricing_client: PricingClient | None = None,
+) -> CostEstimate:
+    """Estimate monthly cost for a resource.
+
+    When a ``pricing_client`` is provided, live pricing is attempted first.
+    Falls back to static pricing on failure or when no client is given.
+    """
+    # Try live pricing first
+    if pricing_client is not None and spec.instance_type:
+        live = _try_live_pricing(spec, pricing_client)
+        if live is not None:
+            return live
+
     if spec.provider == CloudProvider.AWS:
         monthly_usd = _estimate_aws_cost(spec)
     elif spec.provider == CloudProvider.GCP:
@@ -76,6 +94,27 @@ def estimate_cost(spec: ResourceSpec) -> CostEstimate:
         monthly_usd=round(monthly_usd, 2),
         source="static",
     )
+
+
+def _try_live_pricing(
+    spec: ResourceSpec,
+    pricing_client: PricingClient,
+) -> CostEstimate | None:
+    """Attempt live pricing lookup. Returns None on failure."""
+    try:
+        result = pricing_client.get_compute_hourly(
+            spec.provider.value, spec.region, spec.instance_type  # type: ignore[arg-type]
+        )
+        if result.source == "live" and result.hourly_usd > 0:
+            monthly_usd = result.hourly_usd * HOURS_PER_MONTH
+            return CostEstimate(
+                resource_name=spec.name,
+                monthly_usd=round(monthly_usd, 2),
+                source="live",
+            )
+    except Exception:
+        pass
+    return None
 
 
 # ===========================================================================
