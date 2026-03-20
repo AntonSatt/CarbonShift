@@ -50,10 +50,11 @@ def _compute_energy_kwh(spec: ResourceSpec) -> float:
     if coefficients is None:
         raise UnsupportedResourceError(f"No compute coefficients for provider: {spec.provider}")
 
-    utilization = spec.cpu_utilization if spec.cpu_utilization is not None else DEFAULT_CPU_UTILIZATION
-    avg_watts = (
-        coefficients.min_watts_per_vcpu
-        + utilization * (coefficients.max_watts_per_vcpu - coefficients.min_watts_per_vcpu)
+    utilization = (
+        spec.cpu_utilization if spec.cpu_utilization is not None else DEFAULT_CPU_UTILIZATION
+    )
+    avg_watts = coefficients.min_watts_per_vcpu + utilization * (
+        coefficients.max_watts_per_vcpu - coefficients.min_watts_per_vcpu
     )
     cpu_kwh = avg_watts * spec.vcpus * HOURS_PER_MONTH / 1000.0
 
@@ -65,9 +66,8 @@ def _compute_energy_kwh(spec: ResourceSpec) -> float:
     if spec.gpu_count > 0 and spec.gpu_type:
         gpu_coeffs = GPU_COEFFICIENTS.get(spec.gpu_type)
         if gpu_coeffs:
-            avg_gpu_watts = (
-                gpu_coeffs.idle_watts
-                + utilization * (gpu_coeffs.max_watts - gpu_coeffs.idle_watts)
+            avg_gpu_watts = gpu_coeffs.idle_watts + utilization * (
+                gpu_coeffs.max_watts - gpu_coeffs.idle_watts
             )
             gpu_kwh = avg_gpu_watts * spec.gpu_count * HOURS_PER_MONTH / 1000.0
 
@@ -94,10 +94,8 @@ def _serverless_energy_kwh(spec: ResourceSpec) -> float:
     avg_duration_hours = (spec.lambda_avg_duration_ms / 1000.0) / 3600.0
     total_hours = avg_duration_hours * spec.lambda_invocations_per_month
 
-    avg_watts = (
-        coefficients.min_watts_per_vcpu
-        + DEFAULT_CPU_UTILIZATION
-        * (coefficients.max_watts_per_vcpu - coefficients.min_watts_per_vcpu)
+    avg_watts = coefficients.min_watts_per_vcpu + DEFAULT_CPU_UTILIZATION * (
+        coefficients.max_watts_per_vcpu - coefficients.min_watts_per_vcpu
     )
     return avg_watts * estimated_vcpus * total_hours / 1000.0
 

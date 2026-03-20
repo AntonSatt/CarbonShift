@@ -86,9 +86,7 @@ def scan(
             # Override grid intensity with live data if available
             if em_client and em_client.is_configured:
                 try:
-                    live_result = em_client.get_intensity(
-                        spec.provider.value, spec.region
-                    )
+                    live_result = em_client.get_intensity(spec.provider.value, spec.region)
                     if live_result.source == "live":
                         # Recalculate with live intensity
                         spec_with_live = spec.model_copy()
@@ -99,24 +97,30 @@ def scan(
                                 live_result.intensity_gco2_per_kwh
                                 / estimate.grid_intensity_gco2_per_kwh
                             )
-                            estimate = estimate.model_copy(update={
-                                "operational_carbon_g_per_month": round(
-                                    estimate_live.operational_carbon_g_per_month * ratio, 2
-                                ),
-                                "total_carbon_g_per_month": round(
-                                    estimate_live.operational_carbon_g_per_month * ratio
-                                    + estimate.embodied_carbon_g_per_month,
-                                    2,
-                                ),
-                                "total_carbon_kg_per_month": round(
-                                    (estimate_live.operational_carbon_g_per_month * ratio
-                                     + estimate.embodied_carbon_g_per_month)
-                                    / 1000.0,
-                                    4,
-                                ),
-                                "grid_intensity_gco2_per_kwh": live_result.intensity_gco2_per_kwh,
-                                "grid_intensity_source": "live",
-                            })
+                            estimate = estimate.model_copy(
+                                update={
+                                    "operational_carbon_g_per_month": round(
+                                        estimate_live.operational_carbon_g_per_month * ratio, 2
+                                    ),
+                                    "total_carbon_g_per_month": round(
+                                        estimate_live.operational_carbon_g_per_month * ratio
+                                        + estimate.embodied_carbon_g_per_month,
+                                        2,
+                                    ),
+                                    "total_carbon_kg_per_month": round(
+                                        (
+                                            estimate_live.operational_carbon_g_per_month * ratio
+                                            + estimate.embodied_carbon_g_per_month
+                                        )
+                                        / 1000.0,
+                                        4,
+                                    ),
+                                    "grid_intensity_gco2_per_kwh": (
+                                        live_result.intensity_gco2_per_kwh
+                                    ),
+                                    "grid_intensity_source": "live",
+                                }
+                            )
                             grid_source = "live"
                 except Exception:
                     pass  # Fall back to static on any error
@@ -133,12 +137,17 @@ def scan(
         except CarbonShiftError as e:
             console.print(f"[yellow]Warning:[/yellow] Skipping {spec.name}: {e}")
 
+    # Detect provider — None for mixed-provider projects
+    providers = {e.provider for e in estimates}
+    scan_provider = providers.pop() if len(providers) == 1 else None
+
     result = ScanResult(
         resources=estimates,
         total_carbon_kg_per_month=sum(e.total_carbon_kg_per_month for e in estimates),
         total_operational_kwh_per_month=sum(e.operational_kwh_per_month for e in estimates),
         total_estimated_cost_usd=round(total_cost, 2) if total_cost > 0 else None,
         resource_count=len(estimates),
+        provider=scan_provider,
         source_file=str(terraform),
         grid_intensity_source=grid_source,
     )

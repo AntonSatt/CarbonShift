@@ -102,13 +102,7 @@ SAMPLE_TERRAFORM_SHOW_JSON = {
         }
     },
     "configuration": {
-        "provider_config": {
-            "aws": {
-                "expressions": {
-                    "region": {"constant_value": "eu-central-1"}
-                }
-            }
-        }
+        "provider_config": {"aws": {"expressions": {"region": {"constant_value": "eu-central-1"}}}}
     },
 }
 
@@ -136,6 +130,129 @@ SAMPLE_TFSTATE = {
 }
 
 
+# Sample GCP terraform show -json output
+SAMPLE_GCP_TERRAFORM_JSON = {
+    "format_version": "1.0",
+    "terraform_version": "1.5.0",
+    "values": {
+        "root_module": {
+            "resources": [
+                {
+                    "address": "google_compute_instance.web",
+                    "type": "google_compute_instance",
+                    "values": {
+                        "name": "web-server",
+                        "machine_type": "n2-standard-4",
+                        "zone": "us-central1-a",
+                        "boot_disk": [{"initialize_params": {"size": 50}}],
+                    },
+                },
+                {
+                    "address": "google_sql_database_instance.main",
+                    "type": "google_sql_database_instance",
+                    "values": {
+                        "name": "main-db",
+                        "region": "us-central1",
+                        "settings": [{"tier": "db-custom-2-8192", "disk_size": 100}],
+                    },
+                },
+                {
+                    "address": "google_storage_bucket.assets",
+                    "type": "google_storage_bucket",
+                    "values": {
+                        "name": "my-assets",
+                        "location": "us-central1",
+                    },
+                },
+            ]
+        }
+    },
+    "configuration": {
+        "provider_config": {
+            "google": {"expressions": {"region": {"constant_value": "us-central1"}}}
+        }
+    },
+}
+
+# Sample Azure terraform show -json output
+SAMPLE_AZURE_TERRAFORM_JSON = {
+    "format_version": "1.0",
+    "terraform_version": "1.5.0",
+    "values": {
+        "root_module": {
+            "resources": [
+                {
+                    "address": "azurerm_linux_virtual_machine.web",
+                    "type": "azurerm_linux_virtual_machine",
+                    "values": {
+                        "name": "web-vm",
+                        "size": "Standard_D4s_v5",
+                        "location": "eastus",
+                        "os_disk": [{"disk_size_gb": 64}],
+                    },
+                },
+                {
+                    "address": "azurerm_storage_account.data",
+                    "type": "azurerm_storage_account",
+                    "values": {
+                        "name": "mydata",
+                        "location": "eastus",
+                    },
+                },
+            ]
+        }
+    },
+    "configuration": {"provider_config": {"azurerm": {"expressions": {}}}},
+}
+
+# Sample mixed-provider terraform show -json output
+SAMPLE_MIXED_TERRAFORM_JSON = {
+    "format_version": "1.0",
+    "terraform_version": "1.5.0",
+    "values": {
+        "root_module": {
+            "resources": [
+                {
+                    "address": "aws_instance.web",
+                    "type": "aws_instance",
+                    "values": {
+                        "instance_type": "t3.medium",
+                        "availability_zone": "us-east-1a",
+                        "tags": {"Name": "aws-web"},
+                        "root_block_device": [{"volume_size": 20}],
+                    },
+                },
+                {
+                    "address": "google_compute_instance.api",
+                    "type": "google_compute_instance",
+                    "values": {
+                        "name": "gcp-api",
+                        "machine_type": "e2-standard-2",
+                        "zone": "us-central1-a",
+                    },
+                },
+                {
+                    "address": "azurerm_linux_virtual_machine.worker",
+                    "type": "azurerm_linux_virtual_machine",
+                    "values": {
+                        "name": "azure-worker",
+                        "size": "Standard_B2s",
+                        "location": "eastus",
+                    },
+                },
+            ]
+        }
+    },
+    "configuration": {
+        "provider_config": {
+            "aws": {"expressions": {"region": {"constant_value": "us-east-1"}}},
+            "google": {"expressions": {"region": {"constant_value": "us-central1"}}},
+            "azurerm": {"expressions": {}},
+        }
+    },
+}
+
+
 @pytest.fixture
 def sample_terraform_json(tmp_path: Path) -> Path:
     """Write sample terraform show JSON to a temp file."""
@@ -149,4 +266,28 @@ def sample_tfstate(tmp_path: Path) -> Path:
     """Write sample .tfstate to a temp file."""
     path = tmp_path / "terraform.tfstate"
     path.write_text(json.dumps(SAMPLE_TFSTATE))
+    return path
+
+
+@pytest.fixture
+def sample_gcp_terraform_json(tmp_path: Path) -> Path:
+    """Write sample GCP terraform show JSON to a temp file."""
+    path = tmp_path / "gcp_plan.json"
+    path.write_text(json.dumps(SAMPLE_GCP_TERRAFORM_JSON))
+    return path
+
+
+@pytest.fixture
+def sample_azure_terraform_json(tmp_path: Path) -> Path:
+    """Write sample Azure terraform show JSON to a temp file."""
+    path = tmp_path / "azure_plan.json"
+    path.write_text(json.dumps(SAMPLE_AZURE_TERRAFORM_JSON))
+    return path
+
+
+@pytest.fixture
+def sample_mixed_terraform_json(tmp_path: Path) -> Path:
+    """Write sample mixed-provider terraform show JSON to a temp file."""
+    path = tmp_path / "mixed_plan.json"
+    path.write_text(json.dumps(SAMPLE_MIXED_TERRAFORM_JSON))
     return path

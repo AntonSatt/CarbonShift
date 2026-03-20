@@ -60,6 +60,53 @@ class TestParseTfstate:
         assert resources[0].vcpus == 2  # t3.medium
 
 
+class TestParseGcpShowJson:
+    def test_parses_gcp_resources(self, sample_gcp_terraform_json: Path):
+        resources = parse_terraform_json(sample_gcp_terraform_json)
+        assert len(resources) == 3
+        for r in resources:
+            assert r.provider == CloudProvider.GCP
+
+    def test_extracts_gcp_region(self, sample_gcp_terraform_json: Path):
+        resources = parse_terraform_json(sample_gcp_terraform_json)
+        for r in resources:
+            assert r.region == "us-central1"
+
+
+class TestParseAzureShowJson:
+    def test_parses_azure_resources(self, sample_azure_terraform_json: Path):
+        resources = parse_terraform_json(sample_azure_terraform_json)
+        assert len(resources) == 2
+        for r in resources:
+            assert r.provider == CloudProvider.AZURE
+
+    def test_extracts_azure_region(self, sample_azure_terraform_json: Path):
+        resources = parse_terraform_json(sample_azure_terraform_json)
+        for r in resources:
+            assert r.region == "eastus"
+
+
+class TestParseMixedProviders:
+    def test_parses_mixed_resources(self, sample_mixed_terraform_json: Path):
+        resources = parse_terraform_json(sample_mixed_terraform_json)
+        assert len(resources) == 3
+
+        providers = {r.provider for r in resources}
+        assert CloudProvider.AWS in providers
+        assert CloudProvider.GCP in providers
+        assert CloudProvider.AZURE in providers
+
+    def test_correct_regions_per_provider(self, sample_mixed_terraform_json: Path):
+        resources = parse_terraform_json(sample_mixed_terraform_json)
+        aws_res = [r for r in resources if r.provider == CloudProvider.AWS]
+        gcp_res = [r for r in resources if r.provider == CloudProvider.GCP]
+        azure_res = [r for r in resources if r.provider == CloudProvider.AZURE]
+
+        assert aws_res[0].region == "us-east-1"
+        assert gcp_res[0].region == "us-central1"
+        assert azure_res[0].region == "eastus"
+
+
 class TestParseErrors:
     def test_file_not_found(self, tmp_path: Path):
         with pytest.raises(ParseError, match="File not found"):

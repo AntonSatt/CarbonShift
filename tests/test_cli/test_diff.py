@@ -42,9 +42,7 @@ def before_json(tmp_path: Path) -> Path:
             }
         },
         "configuration": {
-            "provider_config": {
-                "aws": {"expressions": {"region": {"constant_value": "us-east-1"}}}
-            }
+            "provider_config": {"aws": {"expressions": {"region": {"constant_value": "us-east-1"}}}}
         },
     }
     path = tmp_path / "before.json"
@@ -82,9 +80,7 @@ def after_json(tmp_path: Path) -> Path:
             }
         },
         "configuration": {
-            "provider_config": {
-                "aws": {"expressions": {"region": {"constant_value": "us-east-1"}}}
-            }
+            "provider_config": {"aws": {"expressions": {"region": {"constant_value": "us-east-1"}}}}
         },
     }
     path = tmp_path / "after.json"
@@ -113,9 +109,12 @@ class TestDiffCommand:
             app,
             [
                 "diff",
-                "--before", str(before_json),
-                "--after", str(after_json),
-                "--format", "markdown",
+                "--before",
+                str(before_json),
+                "--after",
+                str(after_json),
+                "--format",
+                "markdown",
             ],
         )
         assert result.exit_code == 0
@@ -126,9 +125,12 @@ class TestDiffCommand:
             app,
             [
                 "diff",
-                "--before", str(before_json),
-                "--after", str(after_json),
-                "--threshold", "9999",
+                "--before",
+                str(before_json),
+                "--after",
+                str(after_json),
+                "--threshold",
+                "9999",
             ],
         )
         assert result.exit_code == 0
@@ -138,9 +140,12 @@ class TestDiffCommand:
             app,
             [
                 "diff",
-                "--before", str(before_json),
-                "--after", str(after_json),
-                "--threshold", "0.0001",
+                "--before",
+                str(before_json),
+                "--after",
+                str(after_json),
+                "--threshold",
+                "0.0001",
             ],
         )
         assert result.exit_code == 1

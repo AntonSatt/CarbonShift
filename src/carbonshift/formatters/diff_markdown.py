@@ -33,13 +33,15 @@ def format_diff_markdown(result: DiffResult) -> str:
     # Total row
     delta_str = f"{result.delta_kg:+.3f}"
     pct_str = f" ({result.delta_pct:+.1f}%)" if result.delta_pct is not None else ""
-    lines.extend([
-        "",
-        f"**Total: {result.before_total_kg:.2f} → {result.after_total_kg:.2f} kg CO2e/month "
-        f"({delta_str} kg{pct_str})**",
-        "",
-        f"Resources: {result.added_count} added, {result.removed_count} removed, "
-        f"{result.changed_count} changed, {result.unchanged_count} unchanged",
-    ])
+    lines.extend(
+        [
+            "",
+            f"**Total: {result.before_total_kg:.2f} → {result.after_total_kg:.2f} kg CO2e/month "
+            f"({delta_str} kg{pct_str})**",
+            "",
+            f"Resources: {result.added_count} added, {result.removed_count} removed, "
+            f"{result.changed_count} changed, {result.unchanged_count} unchanged",
+        ]
+    )
 
     return "\n".join(lines)

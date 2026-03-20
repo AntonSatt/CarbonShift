@@ -118,9 +118,7 @@ class ElectricityMapsClient:
         """Whether an API key is available."""
         return bool(self.api_key)
 
-    def get_intensity(
-        self, provider: str, region: str
-    ) -> CarbonIntensityResult:
+    def get_intensity(self, provider: str, region: str) -> CarbonIntensityResult:
         """Get carbon intensity for a cloud region.
 
         Tries the live API first (if configured), falls back to static data.
@@ -133,9 +131,7 @@ class ElectricityMapsClient:
         # Fallback to static data
         return self._static_fallback(provider, region)
 
-    def _try_live(
-        self, provider: str, region: str
-    ) -> CarbonIntensityResult | None:
+    def _try_live(self, provider: str, region: str) -> CarbonIntensityResult | None:
         """Try to fetch live data, return None on any failure."""
         zone = _REGION_TO_ZONE.get((provider, region))
         if zone is None:
@@ -184,16 +180,12 @@ class ElectricityMapsClient:
             updated_at=updated_at,
         )
 
-    def _static_fallback(
-        self, provider: str, region: str
-    ) -> CarbonIntensityResult:
+    def _static_fallback(self, provider: str, region: str) -> CarbonIntensityResult:
         """Return static grid intensity data."""
         provider_data = GRID_INTENSITY.get(provider, {})
         intensity = provider_data.get(region)
         if intensity is None:
-            raise ValueError(
-                f"No grid intensity data for {provider} region '{region}'"
-            )
+            raise ValueError(f"No grid intensity data for {provider} region '{region}'")
         return CarbonIntensityResult(
             intensity_gco2_per_kwh=intensity,
             source="static",

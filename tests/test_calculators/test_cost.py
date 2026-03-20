@@ -205,8 +205,8 @@ class TestNetworkingCost:
         assert cost.monthly_usd == 425.0
 
 
-class TestUnsupportedProvider:
-    def test_gcp_returns_zero(self):
+class TestGCPProviderNowSupported:
+    def test_gcp_returns_nonzero(self):
         spec = ResourceSpec(
             name="vm",
             resource_type=ResourceType.COMPUTE,
@@ -216,5 +216,5 @@ class TestUnsupportedProvider:
             memory_gb=16.0,
         )
         cost = estimate_cost(spec)
-        assert cost.monthly_usd == 0.0
-        assert cost.source == "unsupported"
+        assert cost.monthly_usd > 0
+        assert cost.source == "static"

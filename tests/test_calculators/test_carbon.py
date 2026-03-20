@@ -9,9 +9,7 @@ from carbonshift.core.calculators.carbon import (
 )
 from carbonshift.core.data.coefficients import (
     COMPUTE_COEFFICIENTS,
-    DEFAULT_CPU_UTILIZATION,
     HOURS_PER_MONTH,
-    STORAGE_WH_PER_TB,
 )
 from carbonshift.core.models import (
     CloudProvider,

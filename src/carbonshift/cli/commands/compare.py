@@ -8,7 +8,7 @@ from rich.console import Console
 from rich.table import Table
 
 from carbonshift.core.calculators.carbon import calculate_carbon, get_grid_intensity
-from carbonshift.core.models import CloudProvider, RegionComparison
+from carbonshift.core.models import RegionComparison
 from carbonshift.exceptions import CarbonShiftError
 from carbonshift.parsers.terraform import parse_terraform_json
 
@@ -91,13 +91,15 @@ def compare(
         savings_kg = current_total_kg - region_total_kg
         savings_pct = (savings_kg / current_total_kg * 100) if current_total_kg > 0 else 0
 
-        comparisons.append(RegionComparison(
-            region=region,
-            grid_intensity=intensity,
-            total_carbon_kg_per_month=region_total_kg,
-            savings_vs_current_kg=savings_kg,
-            savings_vs_current_pct=savings_pct,
-        ))
+        comparisons.append(
+            RegionComparison(
+                region=region,
+                grid_intensity=intensity,
+                total_carbon_kg_per_month=region_total_kg,
+                savings_vs_current_kg=savings_kg,
+                savings_vs_current_pct=savings_pct,
+            )
+        )
 
     # Display
     table = Table(title=f"Region Comparison (current: {from_region})")
@@ -109,7 +111,11 @@ def compare(
 
     for c in comparisons:
         is_current = c.region == from_region
-        savings_style = "green" if c.savings_vs_current_kg > 0 else ("red" if c.savings_vs_current_kg < 0 else "dim")
+        savings_style = (
+            "green"
+            if c.savings_vs_current_kg > 0
+            else ("red" if c.savings_vs_current_kg < 0 else "dim")
+        )
         region_label = f"{c.region} (current)" if is_current else c.region
 
         table.add_row(

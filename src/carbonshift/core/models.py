@@ -112,6 +112,17 @@ class ScanResult(BaseModel):
     grid_intensity_source: str = "static"
 
 
+class CrossCloudComparison(BaseModel):
+    """Comparison of emissions/cost for a single provider+region."""
+
+    provider: CloudProvider
+    region: str
+    total_carbon_kg_per_month: float
+    total_cost_usd_per_month: float | None = None
+    savings_carbon_kg: float = 0.0
+    savings_carbon_pct: float = 0.0
+
+
 class DiffStatus(str, Enum):
     ADDED = "added"
     REMOVED = "removed"

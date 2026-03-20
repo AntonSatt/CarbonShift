@@ -1,5 +1,6 @@
 """AWS cloud provider implementation."""
 
+from collections.abc import Callable
 from typing import Any
 
 from carbonshift.core.data.grid_intensity import AWS_GRID_INTENSITY
@@ -88,7 +89,9 @@ def _map_aws_db_instance(config: dict[str, Any]) -> ResourceSpec:
         vcpus=spec.vcpus if spec else 2,
         memory_gb=spec.memory_gb if spec else 8.0,
         storage_gb=float(config.get("allocated_storage", 20)),
-        storage_type=StorageType.SSD if config.get("storage_type", "gp2") != "standard" else StorageType.HDD,
+        storage_type=StorageType.SSD
+        if config.get("storage_type", "gp2") != "standard"
+        else StorageType.HDD,
     )
 
 
@@ -315,22 +318,22 @@ def _extract_region(config: dict[str, Any]) -> str:
     the provider block. We check common locations and fall back to a default.
     """
     # Some resources have availability_zone
-    az = config.get("availability_zone", "")
+    az = str(config.get("availability_zone", ""))
     if az:
         # us-east-1a -> us-east-1
         return az[:-1] if az[-1].isalpha() else az
 
     # Direct region field (some resources have it)
-    region = config.get("region", "")
+    region = str(config.get("region", ""))
     if region:
         return region
 
     # Fall back — the parser should set this from the provider block
-    return config.get("_provider_region", "us-east-1")
+    return str(config.get("_provider_region", "us-east-1"))
 
 
 # Map Terraform resource types to their mapping functions
-_TF_RESOURCE_MAPPERS: dict[str, Any] = {
+_TF_RESOURCE_MAPPERS: dict[str, Callable[[dict[str, Any]], ResourceSpec]] = {
     "aws_instance": _map_aws_instance,
     "aws_db_instance": _map_aws_db_instance,
     "aws_s3_bucket": _map_aws_s3_bucket,

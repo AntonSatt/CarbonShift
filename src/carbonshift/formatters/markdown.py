@@ -19,8 +19,7 @@ def format_markdown(result: ScanResult) -> str:
         lines = [
             "## CarbonShift Analysis",
             "",
-            "| Resource | Type | Region | Grid (gCO2/kWh) | Energy (kWh/mo) "
-            "| Carbon (kg/mo) |",
+            "| Resource | Type | Region | Grid (gCO2/kWh) | Energy (kWh/mo) | Carbon (kg/mo) |",
             "|---|---|---|---:|---:|---:|",
         ]
 
