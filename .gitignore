@@ -30,6 +30,7 @@ htmlcov/
 *.tfstate.backup
 .terraform/
 .terraform.lock.hcl
+plan.json
 
 # IDE
 .vscode/

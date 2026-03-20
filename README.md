@@ -14,9 +14,12 @@ pip install carbonshift
 
 ## Quick Start
 
+Run these commands inside an existing Terraform project (a directory with `.tf` files that has been initialized with `terraform init`):
+
 ```bash
-# Generate Terraform JSON
-terraform show -json > plan.json
+# Generate Terraform JSON from your project
+terraform plan -out=tfplan
+terraform show -json tfplan > plan.json
 
 # Scan for carbon emissions
 carbonshift scan --terraform plan.json
