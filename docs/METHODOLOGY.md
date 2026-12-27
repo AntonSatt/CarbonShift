@@ -215,7 +215,11 @@ When users can provide actual utilization data (from CloudWatch, Azure Monitor, 
 
 A server in another cloud is the cheapest type there with at least as many vCPUs, as much memory and the same GPU. Burstable servers are only suggested for burstable servers.
 
-Only servers can be translated between clouds so far. If a workload also has databases, functions or networking, the cost in the other cloud is left out rather than guessed. The built-in prices are approximate list prices.
+Only servers can be translated between clouds so far. If a workload also has databases, functions or networking, the cost in the other cloud is left out rather than guessed.
+
+### Prices
+
+Server prices for AWS and Azure are the providers' public list prices per region, fetched every week: Linux, on demand, shared hardware, US dollars, without tax or discounts. A type that is not sold in a region gets no price. Google requires a key for its price list, so those prices are still approximate. Other resources, such as storage and databases, use approximate prices.
 
 ---
 

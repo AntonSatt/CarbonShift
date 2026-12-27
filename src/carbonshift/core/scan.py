@@ -8,7 +8,6 @@ from collections.abc import Callable
 from carbonshift.core.calculators.carbon import calculate_carbon
 from carbonshift.core.calculators.cost import estimate_cost
 from carbonshift.core.clients.electricity_maps import ElectricityMapsClient
-from carbonshift.core.clients.pricing import PricingClient
 from carbonshift.core.data.grid_intensity import GRID_SOURCE
 from carbonshift.core.models import CarbonEstimate, ResourceSpec, ScanResult
 from carbonshift.exceptions import CarbonShiftError
@@ -17,7 +16,6 @@ from carbonshift.exceptions import CarbonShiftError
 def scan_resources(
     resources: list[ResourceSpec],
     source_file: str = "",
-    pricing_client: PricingClient | None = None,
     intensity_client: ElectricityMapsClient | None = None,
     on_skip: Callable[[ResourceSpec, CarbonShiftError], None] | None = None,
 ) -> ScanResult:
@@ -29,7 +27,7 @@ def scan_resources(
     for spec in resources:
         try:
             estimate = _estimate(spec, intensity_client)
-            cost = estimate_cost(spec, pricing_client=pricing_client)
+            cost = estimate_cost(spec)
         except CarbonShiftError as error:
             if on_skip:
                 on_skip(spec, error)

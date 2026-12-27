@@ -26,6 +26,7 @@
   <label class="provider">Cloud today<select id="provider"></select></label>
   <label class="type">Server type<select id="type"></select></label>
   <label class="region">Region today<select id="region"></select></label>
+  <label class="users">Your users are in<select id="users"></select></label>
   <details id="more-options">
     <summary>More options</summary>
     <div>
@@ -51,7 +52,10 @@
         <div><b id="cost-change"></b><span id="cost-note"></span></div>
       </div>
       <p id="comment"></p>
-      <button type="button" class="plain" id="copy">Copy link to this comparison</button>
+      <div class="copy">
+        <button type="button" class="plain" id="copy">Copy link</button>
+        <button type="button" class="plain" id="copy-ai">Copy for your AI</button>
+      </div>
     </div>
     <div class="filters">
       <div class="choices" id="cloud" role="group" aria-label="Clouds to compare"></div>

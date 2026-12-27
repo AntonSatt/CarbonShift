@@ -27,24 +27,68 @@ export function colour(intensity) {
 const carbon = (place) => place.total_carbon_kg_per_month;
 const cost = (place) => place.cost_usd_per_month ?? Infinity;
 
-// Best place first. "stay" when nothing beats today.
-export function rank(today, places, sort) {
-  const compare = { Balanced: balanced([today, ...places]), Carbon: by(carbon, cost), Cost: by(cost, carbon) }[sort];
-  const ranked = [...places].sort(compare);
-  return { ranked, stay: ranked.length === 0 || compare(today, ranked[0]) <= 0 };
+// Best place first. "stay" when nothing beats today. "distance" counts too when it is given.
+export function rank(today, places, sort, distance) {
+  const goals = distance ? [carbon, cost, distance] : [carbon, cost];
+  const order = {
+    Balanced: () => balanced([today, ...places], goals),
+    Carbon: () => by(carbon, cost),
+    Cost: () => by(cost, carbon),
+    Distance: () => by(distance ?? carbon, carbon),
+  }[sort]();
+  const ranked = [...places].sort(order);
+  return { ranked, stay: ranked.length === 0 || order(today, ranked[0]) <= 0 };
 }
 
 const by = (first, second) => (a, b) => difference(first(a), first(b)) || difference(second(a), second(b));
 const difference = (a, b) => (a === b ? 0 : a - b); // two unknown costs are equal
 
-// Carbon and cost count the same, each measured from the best to the worst place
-function balanced(places) {
-  const position = (get) => {
+// All goals count the same, each measured from the best to the worst place
+function balanced(places, goals) {
+  const positions = goals.map((get) => {
     const values = places.map(get).filter(Number.isFinite);
     const [min, max] = [Math.min(...values), Math.max(...values)];
     return (place) => (max > min ? Math.min(1, (get(place) - min) / (max - min)) : 0);
-  };
-  const [carbonPosition, costPosition] = [position(carbon), position(cost)];
-  const score = (place) => carbonPosition(place) + costPosition(place);
+  });
+  const score = (place) => positions.reduce((sum, position) => sum + position(place), 0);
   return (a, b) => score(a) - score(b);
+}
+
+// Great circle distance between two points with lat and lon
+export function kilometres(a, b) {
+  const rad = (degrees) => (degrees * Math.PI) / 180;
+  const h =
+    Math.sin(rad(b.lat - a.lat) / 2) ** 2 +
+    Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(rad(b.lon - a.lon) / 2) ** 2;
+  return 2 * 6371 * Math.asin(Math.sqrt(h));
+}
+
+// The comparison as text, for an AI assistant or a colleague
+export function asText({ workload, today, places, users, distance, sources, link }) {
+  const row = (place, note = "") => {
+    const cells = [
+      `${place.name} (${place.provider} ${place.region})${note}`,
+      Object.values(place.instance_types)[0],
+      `${kilos(place.total_carbon_kg_per_month)} (${kilos(place.low_carbon_kg_per_month)} to ${kilos(place.high_carbon_kg_per_month)})`,
+      place.cost_usd_per_month === null ? "not sold there" : dollars(place.cost_usd_per_month),
+    ];
+    if (distance) cells.push(`${Math.round(distance(place))} km`);
+    return `| ${cells.join(" | ")} |`;
+  };
+  const head = ["Place", "Server", "CO2e per month (range)", "Cost per month"];
+  if (distance) head.push(`Distance to ${users}`);
+  return [
+    "Help me decide where to run these servers. Use the figures below, and do not invent others.",
+    "Say when a difference is too small to matter, and which things to check before a move, such as databases, data transfer and data rules.",
+    "",
+    `Workload: ${workload}`,
+    "",
+    `| ${head.join(" | ")} |`,
+    `|${" --- |".repeat(head.length)}`,
+    row(today, ", today"),
+    ...places.slice(0, 8).map((place) => row(place)),
+    "",
+    "The figures are estimates. The range covers unknown CPU load and rough manufacturing data.",
+    `Sources: ${sources}. Calculated by CarbonShift: ${link}`,
+  ].join("\n");
 }

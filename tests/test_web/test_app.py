@@ -47,7 +47,7 @@ def test_every_offered_server_type_can_be_calculated():
             }
             answer = client.get("/api/compare", params=query)
             assert answer.status_code == 200, query
-            assert answer.json()["current"]["cost_usd_per_month"], query
+            assert any(p["cost_usd_per_month"] for p in answer.json()["places"]), query
 
 
 def test_every_region_is_on_the_map():

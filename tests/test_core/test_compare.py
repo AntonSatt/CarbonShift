@@ -17,15 +17,15 @@ def server(region="eu-central-1", instance_type="t3.medium", **extra) -> Resourc
 
 
 def test_equivalent_is_at_least_as_large_and_cheapest():
-    assert find_equivalent("aws", "t3.medium", "azure") == "Standard_B2s"
+    assert find_equivalent("aws", "t3.medium", "azure", "swedencentral") == "Standard_B2s"
 
 
 def test_steady_server_is_not_replaced_by_a_burstable_one():
-    assert find_equivalent("aws", "m5.large", "azure") == "Standard_D2s_v5"
+    assert find_equivalent("aws", "m5.large", "azure", "swedencentral") == "Standard_D2s_v5"
 
 
 def test_no_equivalent_when_nothing_is_large_enough():
-    assert find_equivalent("aws", "p4d.24xlarge", "azure") is None
+    assert find_equivalent("aws", "p4d.24xlarge", "azure", "swedencentral") is None
 
 
 def test_best_place_comes_first():

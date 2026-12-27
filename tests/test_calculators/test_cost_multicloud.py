@@ -154,7 +154,7 @@ class TestAzureComputeCost:
         cost = estimate_cost(spec)
         assert cost.monthly_usd > 100
         assert cost.monthly_usd < 200
-        assert cost.source == "static"
+        assert cost.source == "list"
 
     def test_aks_cluster(self):
         spec = ResourceSpec(

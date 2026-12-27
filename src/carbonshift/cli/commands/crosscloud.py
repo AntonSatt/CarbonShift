@@ -26,13 +26,6 @@ def crosscloud(
             readable=True,
         ),
     ],
-    live_pricing: Annotated[
-        bool,
-        typer.Option(
-            "--live-pricing",
-            help="Use live cloud pricing APIs for current prices.",
-        ),
-    ] = False,
     format: Annotated[
         str,
         typer.Option("--format", "-f", help="Output format: table or json."),
@@ -49,18 +42,9 @@ def crosscloud(
         console.print("[yellow]No supported resources found.[/yellow]")
         raise typer.Exit(code=0)
 
-    # Set up live pricing client if requested
-    pricing_client = None
-    if live_pricing:
-        from carbonshift.core.clients.pricing import PricingClient
-
-        pricing_client = PricingClient()
-
     current = (resources[0].provider, resources[0].region)
     try:
-        result = compare_places(
-            resources, equivalent_places(*current), current, pricing_client=pricing_client
-        )
+        result = compare_places(resources, equivalent_places(*current), current)
     except CarbonShiftError as e:
         console.print(f"[red]Error:[/red] {e}")
         raise typer.Exit(code=1) from e

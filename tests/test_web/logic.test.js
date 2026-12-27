@@ -4,7 +4,7 @@ import { test } from "node:test";
 
 // The package has no package.json, so load the module by its text
 const source = await readFile(new URL("../../src/carbonshift/web/static/logic.js", import.meta.url), "utf8");
-const { byChoice, colour, isEU, kilos, rank } = await import(`data:text/javascript,${encodeURIComponent(source)}`);
+const { asText, byChoice, colour, isEU, kilometres, kilos, rank } = await import(`data:text/javascript,${encodeURIComponent(source)}`);
 
 const place = (name, carbon, cost) => ({ name, total_carbon_kg_per_month: carbon, cost_usd_per_month: cost });
 const names = (answer) => answer.ranked.map((p) => p.name);
@@ -45,4 +45,25 @@ test("small helpers", () => {
   assert.equal(byChoice("nonsense", ["a", "b"]), "a");
   assert.equal(kilos(6.77), "6.8 kg");
   assert.equal(kilos(1234.5), "1,235 kg");
+});
+
+test("distance is known and counts when users are given", () => {
+  const stockholm = { lat: 59.33, lon: 18.06 };
+  const frankfurt = { lat: 50.11, lon: 8.68 };
+  assert.ok(Math.abs(kilometres(stockholm, frankfurt) - 1180) < 30);
+  const near = { near: 100, far: 9000, today: 500 };
+  const places = [place("far", 5, 60), place("near", 6, 61)];
+  const distance = (p) => near[p.name];
+  assert.equal(names(rank(today, places, "Balanced"))[0], "far");
+  assert.equal(names(rank(today, places, "Balanced", distance))[0], "near");
+  assert.equal(names(rank(today, places, "Distance", distance))[0], "near");
+});
+
+test("the text for an AI has the figures, the range and the source", () => {
+  const full = (p) => ({ ...p, provider: "aws", region: "r", instance_types: { a: "m5.large" }, low_carbon_kg_per_month: 1, high_carbon_kg_per_month: 50 });
+  const text = asText({ workload: "12 x m5.large", today: full(today), places: [full(good), full(place("unsold", 1, null))], sources: "Grid X", link: "https://example.com/?a=1" });
+  assert.match(text, /today \(aws r\), today \| m5\.large \| 30 kg \(1\.0 kg to 50 kg\) \| \$100/);
+  assert.match(text, /not sold there/);
+  assert.match(text, /Grid X/);
+  assert.match(text, /example\.com/);
 });

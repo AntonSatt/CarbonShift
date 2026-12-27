@@ -439,11 +439,6 @@
    "lat": 33.76,
    "lon": -84.4
   },
-  "finlandcentral": {
-   "name": "Helsinki",
-   "lat": 60.21,
-   "lon": 24.68
-  },
   "francecentral": {
    "name": "Paris",
    "lat": 48.86,
@@ -453,11 +448,6 @@
    "name": "Frankfurt",
    "lat": 50.11,
    "lon": 8.68
-  },
-  "greececentral": {
-   "name": "Athens",
-   "lat": 37.99,
-   "lon": 23.75
   },
   "indiasouthcentral": {
    "name": "Hyderabad",

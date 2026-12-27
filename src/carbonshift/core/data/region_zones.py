@@ -4,6 +4,8 @@ Zone codes follow Electricity Maps. AWS and Google follow the region table of th
 Green Software Foundation (https://github.com/Green-Software-Foundation/real-time-cloud).
 Azure is completed by hand, since that table lacks several regions and places westus
 in Washington instead of California.
+
+Regions without any public prices are left out, since nothing can be bought there yet.
 """
 
 REGION_ZONES: dict[str, dict[str, str]] = {
@@ -99,10 +101,8 @@ REGION_ZONES: dict[str, dict[str, str]] = {
         "eastus": "US-MIDA-PJM",  # Virginia
         "eastus2": "US-MIDA-PJM",  # Virginia
         "eastus3": "US-SE-SOCO",  # Georgia
-        "finlandcentral": "FI",  # Finland
         "francecentral": "FR",  # Paris
         "germanywestcentral": "DE",  # Frankfurt
-        "greececentral": "GR",  # Greece Central
         "indiasouthcentral": "IN-SO",  # India South Central
         "italynorth": "IT-NO",  # Italy North
         "japaneast": "JP-TK",  # Tokyo
