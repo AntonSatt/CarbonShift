@@ -6,6 +6,8 @@ Auth: Uses ambient AWS credentials (AWS_PROFILE, default credential chain).
 
 from __future__ import annotations
 
+from typing import Any
+
 from carbonshift.core.data.instance_types import AWS_INSTANCE_TYPES
 from carbonshift.core.models import (
     CloudProvider,
@@ -15,10 +17,7 @@ from carbonshift.core.models import (
 )
 from carbonshift.scanners.base import CloudScannerBase
 
-_IMPORT_MSG = (
-    "boto3 is required for AWS scanning. "
-    "Install it with: pip install 'carbonshift[aws]'"
-)
+_IMPORT_MSG = "boto3 is required for AWS scanning. Install it with: pip install 'carbonshift[aws]'"
 
 
 class AWSScanner(CloudScannerBase):
@@ -55,9 +54,9 @@ class AWSScanner(CloudScannerBase):
 
         return resources
 
-    def _discover_ec2(self, session: object) -> list[ResourceSpec]:
+    def _discover_ec2(self, session: Any) -> list[ResourceSpec]:
         """Discover running EC2 instances."""
-        ec2 = session.client("ec2")  # type: ignore[union-attr]
+        ec2 = session.client("ec2")
         resources = []
         try:
             paginator = ec2.get_paginator("describe_instances")
@@ -87,9 +86,9 @@ class AWSScanner(CloudScannerBase):
             pass
         return resources
 
-    def _discover_rds(self, session: object) -> list[ResourceSpec]:
+    def _discover_rds(self, session: Any) -> list[ResourceSpec]:
         """Discover RDS database instances."""
-        rds = session.client("rds")  # type: ignore[union-attr]
+        rds = session.client("rds")
         resources = []
         try:
             paginator = rds.get_paginator("describe_db_instances")
@@ -116,9 +115,9 @@ class AWSScanner(CloudScannerBase):
             pass
         return resources
 
-    def _discover_s3(self, session: object) -> list[ResourceSpec]:
+    def _discover_s3(self, session: Any) -> list[ResourceSpec]:
         """Discover S3 buckets."""
-        s3 = session.client("s3")  # type: ignore[union-attr]
+        s3 = session.client("s3")
         resources = []
         try:
             resp = s3.list_buckets()
@@ -138,9 +137,9 @@ class AWSScanner(CloudScannerBase):
             pass
         return resources
 
-    def _discover_lambda(self, session: object) -> list[ResourceSpec]:
+    def _discover_lambda(self, session: Any) -> list[ResourceSpec]:
         """Discover Lambda functions."""
-        lam = session.client("lambda")  # type: ignore[union-attr]
+        lam = session.client("lambda")
         resources = []
         try:
             paginator = lam.get_paginator("list_functions")
@@ -162,9 +161,9 @@ class AWSScanner(CloudScannerBase):
             pass
         return resources
 
-    def _discover_ebs(self, session: object) -> list[ResourceSpec]:
+    def _discover_ebs(self, session: Any) -> list[ResourceSpec]:
         """Discover EBS volumes."""
-        ec2 = session.client("ec2")  # type: ignore[union-attr]
+        ec2 = session.client("ec2")
         resources = []
         try:
             paginator = ec2.get_paginator("describe_volumes")
@@ -192,9 +191,9 @@ class AWSScanner(CloudScannerBase):
             pass
         return resources
 
-    def _discover_elasticache(self, session: object) -> list[ResourceSpec]:
+    def _discover_elasticache(self, session: Any) -> list[ResourceSpec]:
         """Discover ElastiCache clusters."""
-        ec = session.client("elasticache")  # type: ignore[union-attr]
+        ec = session.client("elasticache")
         resources = []
         try:
             paginator = ec.get_paginator("describe_cache_clusters")
@@ -221,18 +220,16 @@ class AWSScanner(CloudScannerBase):
             pass
         return resources
 
-    def _discover_dynamodb(self, session: object) -> list[ResourceSpec]:
+    def _discover_dynamodb(self, session: Any) -> list[ResourceSpec]:
         """Discover DynamoDB tables."""
-        ddb = session.client("dynamodb")  # type: ignore[union-attr]
+        ddb = session.client("dynamodb")
         resources = []
         try:
             paginator = ddb.get_paginator("list_tables")
             for page in paginator.paginate():
                 for table_name in page.get("TableNames", []):
                     desc = ddb.describe_table(TableName=table_name)["Table"]
-                    billing = desc.get("BillingModeSummary", {}).get(
-                        "BillingMode", "PROVISIONED"
-                    )
+                    billing = desc.get("BillingModeSummary", {}).get("BillingMode", "PROVISIONED")
                     if billing == "PAY_PER_REQUEST":
                         vcpus = 2
                     else:
@@ -257,14 +254,12 @@ class AWSScanner(CloudScannerBase):
             pass
         return resources
 
-    def _discover_nat_gateways(self, session: object) -> list[ResourceSpec]:
+    def _discover_nat_gateways(self, session: Any) -> list[ResourceSpec]:
         """Discover NAT Gateways."""
-        ec2 = session.client("ec2")  # type: ignore[union-attr]
+        ec2 = session.client("ec2")
         resources = []
         try:
-            resp = ec2.describe_nat_gateways(
-                Filters=[{"Name": "state", "Values": ["available"]}]
-            )
+            resp = ec2.describe_nat_gateways(Filters=[{"Name": "state", "Values": ["available"]}])
             for gw in resp.get("NatGateways", []):
                 name = _get_tag(gw, "Name") or gw["NatGatewayId"]
                 resources.append(
@@ -281,9 +276,9 @@ class AWSScanner(CloudScannerBase):
             pass
         return resources
 
-    def _discover_load_balancers(self, session: object) -> list[ResourceSpec]:
+    def _discover_load_balancers(self, session: Any) -> list[ResourceSpec]:
         """Discover Elastic Load Balancers."""
-        elbv2 = session.client("elbv2")  # type: ignore[union-attr]
+        elbv2 = session.client("elbv2")
         resources = []
         try:
             paginator = elbv2.get_paginator("describe_load_balancers")
@@ -314,7 +309,7 @@ def _get_tag(resource: dict[str, object], key: str) -> str:
     return ""
 
 
-def _import_boto3() -> object:
+def _import_boto3() -> Any:
     """Import boto3 with a helpful error message."""
     try:
         import boto3

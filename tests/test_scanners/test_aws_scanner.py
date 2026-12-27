@@ -1,8 +1,6 @@
 """Tests for the AWS cloud scanner."""
 
-from unittest.mock import MagicMock, patch
-
-import pytest
+from unittest.mock import MagicMock
 
 from carbonshift.core.models import CloudProvider, ResourceType
 from carbonshift.scanners.aws_scanner import AWSScanner, _get_tag
@@ -94,11 +92,7 @@ class TestAWSScanner:
         mock_lambda = MagicMock()
         mock_paginator = MagicMock()
         mock_paginator.paginate.return_value = [
-            {
-                "Functions": [
-                    {"FunctionName": "my-func", "MemorySize": 256}
-                ]
-            }
+            {"Functions": [{"FunctionName": "my-func", "MemorySize": 256}]}
         ]
         mock_lambda.get_paginator.return_value = mock_paginator
         mock_session.client.return_value = mock_lambda

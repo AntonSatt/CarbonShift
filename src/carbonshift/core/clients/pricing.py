@@ -72,9 +72,7 @@ class PricingClient:
         """Whether at least one pricing API is available."""
         return True  # Azure requires no auth, always available
 
-    def get_compute_hourly(
-        self, provider: str, region: str, instance_type: str
-    ) -> PricingResult:
+    def get_compute_hourly(self, provider: str, region: str, instance_type: str) -> PricingResult:
         """Get hourly compute pricing for an instance type."""
         cache_key = f"compute:{provider}:{region}:{instance_type}"
         cached = self._check_cache(cache_key)
@@ -90,17 +88,13 @@ class PricingClient:
             live_price = self._try_gcp_compute(region, instance_type)
 
         if live_price is not None:
-            self._cache[cache_key] = _CacheEntry(
-                hourly_usd=live_price, fetched_at=time.time()
-            )
+            self._cache[cache_key] = _CacheEntry(hourly_usd=live_price, fetched_at=time.time())
             return PricingResult(hourly_usd=live_price, source="live")
 
         # Static fallback
         return self._static_compute_fallback(provider, region, instance_type)
 
-    def get_storage_monthly(
-        self, provider: str, region: str, storage_sku: str
-    ) -> PricingResult:
+    def get_storage_monthly(self, provider: str, region: str, storage_sku: str) -> PricingResult:
         """Get monthly per-GB storage pricing."""
         cache_key = f"storage:{provider}:{region}:{storage_sku}"
         cached = self._check_cache(cache_key)
@@ -112,9 +106,7 @@ class PricingClient:
             live_price = self._try_azure_storage(region, storage_sku)
 
         if live_price is not None:
-            self._cache[cache_key] = _CacheEntry(
-                hourly_usd=live_price, fetched_at=time.time()
-            )
+            self._cache[cache_key] = _CacheEntry(hourly_usd=live_price, fetched_at=time.time())
             return PricingResult(hourly_usd=live_price, source="live")
 
         return self._static_storage_fallback(provider, region, storage_sku)
@@ -193,19 +185,9 @@ class PricingClient:
 
     def _try_aws_compute(self, region: str, instance_type: str) -> float | None:
         """Fetch AWS EC2 pricing from the public pricing endpoint."""
-        aws_region_name = _AWS_REGION_TO_API.get(region)
-        if aws_region_name is None:
+        if region not in _AWS_REGION_TO_API:
             return None
 
-        filters = (
-            f"&filters=instanceType:{instance_type},"
-            f"operatingSystem:Linux,"
-            f"preInstalledSw:NA,"
-            f"tenancy:Shared,"
-            f"location:{aws_region_name}"
-        )
-        url = f"https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEC2/current/region_index.json"
-        # Use the simpler filter-based approach
         try:
             with httpx.Client(timeout=10.0) as client:
                 # Try the bulk pricing API for the region
@@ -285,7 +267,7 @@ class PricingClient:
                         if rates:
                             nanos = rates[0].get("unitPrice", {}).get("nanos", 0)
                             units = int(rates[0].get("unitPrice", {}).get("units", "0"))
-                            return units + nanos / 1e9
+                            return float(units + nanos / 1e9)
         return None
 
     # -----------------------------------------------------------------------

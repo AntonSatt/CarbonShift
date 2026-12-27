@@ -34,8 +34,7 @@ def insights(
     llm_client = LLMClient()
     if not llm_client.is_configured:
         console.print(
-            "[red]Error:[/red] No LLM API key configured. "
-            "Set ANTHROPIC_API_KEY or OPENAI_API_KEY."
+            "[red]Error:[/red] No LLM API key configured. Set ANTHROPIC_API_KEY or OPENAI_API_KEY."
         )
         raise typer.Exit(code=1)
 
