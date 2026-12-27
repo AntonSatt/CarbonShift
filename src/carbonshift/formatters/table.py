@@ -21,6 +21,8 @@ def format_table(result: ScanResult) -> None:
         caption_parts.append(f"${result.total_estimated_cost_usd:,.2f}/month")
     if result.grid_intensity_source == "live":
         caption_parts.append("grid: live")
+    elif result.grid_data:
+        caption_parts.append(f"grid: {result.grid_data.name} {result.grid_data.year}")
 
     table = Table(
         title="CarbonShift Analysis",

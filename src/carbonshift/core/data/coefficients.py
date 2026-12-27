@@ -33,14 +33,6 @@ NETWORK_KWH_PER_GB = 0.001
 # Memory power (kWh per GB-hour)
 MEMORY_KWH_PER_GB_HOUR = 0.000392
 
-# Power Usage Effectiveness per provider
-PUE: dict[str, float] = {
-    "aws": 1.135,
-    "gcp": 1.1,
-    "azure": 1.185,
-    "default": 1.56,
-}
-
 # Default CPU utilization when actual utilization is unknown
 DEFAULT_CPU_UTILIZATION = 0.50
 

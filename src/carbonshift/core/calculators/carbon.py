@@ -14,10 +14,10 @@ from carbonshift.core.data.coefficients import (
     LAMBDA_MB_PER_VCPU,
     MEMORY_KWH_PER_GB_HOUR,
     NETWORK_KWH_PER_GB,
-    PUE,
     STORAGE_WH_PER_TB,
 )
 from carbonshift.core.data.grid_intensity import GRID_INTENSITY
+from carbonshift.core.data.pue import GLOBAL_PUE, REGION_PUE
 from carbonshift.core.models import (
     CarbonEstimate,
     CloudProvider,
@@ -39,9 +39,9 @@ def get_grid_intensity(provider: CloudProvider, region: str) -> float:
     return intensity
 
 
-def get_pue(provider: CloudProvider) -> float:
-    """Get PUE for a cloud provider."""
-    return PUE.get(provider.value, PUE["default"])
+def get_pue(provider: CloudProvider, region: str) -> float:
+    """Get PUE for a region, or the provider's global figure if it reports none."""
+    return REGION_PUE.get(provider.value, {}).get(region, GLOBAL_PUE[provider.value])
 
 
 def _compute_energy_kwh(spec: ResourceSpec) -> float:
@@ -126,10 +126,10 @@ def _embodied_carbon_g_per_month(spec: ResourceSpec) -> float:
     return monthly_embodied_kg * 1000.0  # convert kg to grams
 
 
-def calculate_carbon(spec: ResourceSpec) -> CarbonEstimate:
+def calculate_carbon(spec: ResourceSpec, live_intensity: float | None = None) -> CarbonEstimate:
     """Calculate carbon emissions for a resource.
 
-    This is the main entry point for carbon calculation.
+    Uses the yearly average of the grid unless a live intensity is given.
     """
     # Calculate energy based on resource type
     energy_kwh: float
@@ -148,11 +148,14 @@ def calculate_carbon(spec: ResourceSpec) -> CarbonEstimate:
         raise UnsupportedResourceError(f"Unsupported resource type: {spec.resource_type}")
 
     # Apply PUE
-    pue = get_pue(spec.provider)
+    pue = get_pue(spec.provider, spec.region)
     facility_energy_kwh = energy_kwh * pue
 
     # Get grid intensity and calculate operational carbon
-    grid_intensity = get_grid_intensity(spec.provider, spec.region)
+    if live_intensity is None:
+        grid_intensity = get_grid_intensity(spec.provider, spec.region)
+    else:
+        grid_intensity = live_intensity
     operational_carbon_g = facility_energy_kwh * grid_intensity
 
     # Embodied carbon
@@ -170,5 +173,7 @@ def calculate_carbon(spec: ResourceSpec) -> CarbonEstimate:
         embodied_carbon_g_per_month=round(embodied_g, 2),
         total_carbon_g_per_month=round(total_g, 2),
         total_carbon_kg_per_month=round(total_g / 1000.0, 4),
+        pue=pue,
         grid_intensity_gco2_per_kwh=grid_intensity,
+        grid_intensity_source="static" if live_intensity is None else "live",
     )

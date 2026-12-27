@@ -23,7 +23,7 @@ from carbonshift.exceptions import RegionNotFoundError
 class TestGetGridIntensity:
     def test_known_region(self):
         intensity = get_grid_intensity(CloudProvider.AWS, "eu-north-1")
-        assert intensity == 8.8
+        assert intensity == 20
 
     def test_unknown_region_raises(self):
         with pytest.raises(RegionNotFoundError):
@@ -32,10 +32,14 @@ class TestGetGridIntensity:
 
 class TestGetPue:
     def test_aws(self):
-        assert get_pue(CloudProvider.AWS) == 1.135
+        assert get_pue(CloudProvider.AWS, "eu-north-1") == 1.09
 
     def test_gcp(self):
-        assert get_pue(CloudProvider.GCP) == 1.1
+        assert get_pue(CloudProvider.GCP, "europe-west4") == 1.07
+
+    def test_region_without_own_figure_uses_global(self):
+        assert get_pue(CloudProvider.AWS, "eu-central-2") == 1.14
+        assert get_pue(CloudProvider.AZURE, "swedencentral") == 1.17
 
 
 class TestComputeCarbon:
@@ -59,14 +63,14 @@ class TestComputeCarbon:
         )
         cpu_kwh = avg_watts * 4 * HOURS_PER_MONTH / 1000
         mem_kwh = 16.0 * 0.000392 * HOURS_PER_MONTH
-        total_kwh = (cpu_kwh + mem_kwh) * 1.135  # PUE
-        expected_carbon_g = total_kwh * 8.8  # grid intensity
+        total_kwh = (cpu_kwh + mem_kwh) * 1.09  # PUE
+        expected_carbon_g = total_kwh * 20  # grid intensity
 
         assert result.operational_carbon_g_per_month == pytest.approx(expected_carbon_g, rel=0.01)
         assert result.total_carbon_kg_per_month > 0
 
     def test_low_carbon_region_produces_less(self):
-        """Stockholm (8.8 gCO2/kWh) should be far less than Mumbai (679 gCO2/kWh)."""
+        """Stockholm (20 gCO2/kWh) should be far less than Mumbai (653 gCO2/kWh)."""
         base = dict(
             name="test",
             resource_type=ResourceType.COMPUTE,
@@ -78,9 +82,9 @@ class TestComputeCarbon:
         mumbai = calculate_carbon(ResourceSpec(**base, region="ap-south-1"))
 
         assert stockholm.total_carbon_kg_per_month < mumbai.total_carbon_kg_per_month
-        # Mumbai should be roughly 77x Stockholm (679/8.8)
+        # 653 / 20 grid, times 1.40 / 1.09 PUE
         ratio = mumbai.operational_carbon_g_per_month / stockholm.operational_carbon_g_per_month
-        assert 70 < ratio < 85
+        assert ratio == pytest.approx(41.9, rel=0.01)
 
 
 class TestStorageCarbon:
@@ -96,8 +100,8 @@ class TestStorageCarbon:
         result = calculate_carbon(spec)
 
         # 1.2 Wh/TB * 1 TB * 730 hours / 1000 * PUE * grid
-        expected_kwh = 1.2 * 1.0 * HOURS_PER_MONTH / 1000 * 1.135
-        expected_g = expected_kwh * 379.0
+        expected_kwh = 1.2 * 1.0 * HOURS_PER_MONTH / 1000 * 1.15
+        expected_g = expected_kwh * 418.0
 
         assert result.operational_carbon_g_per_month == pytest.approx(expected_g, rel=0.01)
 

@@ -16,62 +16,7 @@ from dataclasses import dataclass, field
 import httpx
 
 from carbonshift.core.data.grid_intensity import GRID_INTENSITY
-
-# Maps (provider, region) to Electricity Maps zone codes.
-# Zones use ISO country codes or more specific sub-zone identifiers.
-_REGION_TO_ZONE: dict[tuple[str, str], str] = {
-    # AWS — US
-    ("aws", "us-east-1"): "US-MIDA-PJM",
-    ("aws", "us-east-2"): "US-MIDW-MISO",
-    ("aws", "us-west-1"): "US-CAL-CISO",
-    ("aws", "us-west-2"): "US-NW-PACW",
-    # AWS — Europe
-    ("aws", "eu-central-1"): "DE",
-    ("aws", "eu-central-2"): "DE",
-    ("aws", "eu-west-1"): "IE",
-    ("aws", "eu-west-2"): "GB",
-    ("aws", "eu-west-3"): "FR",
-    ("aws", "eu-north-1"): "SE",
-    ("aws", "eu-south-1"): "IT-NO",
-    ("aws", "eu-south-2"): "ES",
-    # AWS — Asia Pacific
-    ("aws", "ap-northeast-1"): "JP-TK",
-    ("aws", "ap-northeast-2"): "KR",
-    ("aws", "ap-northeast-3"): "JP-KN",
-    ("aws", "ap-southeast-1"): "SG",
-    ("aws", "ap-southeast-2"): "AU-NSW",
-    ("aws", "ap-south-1"): "IN-WE",
-    # AWS — Other
-    ("aws", "ca-central-1"): "CA-QC",
-    ("aws", "sa-east-1"): "BR-CS",
-    # GCP
-    ("gcp", "us-central1"): "US-MIDW-MISO",
-    ("gcp", "us-east1"): "US-SE-SOCO",
-    ("gcp", "us-east4"): "US-MIDA-PJM",
-    ("gcp", "us-west1"): "US-NW-PACW",
-    ("gcp", "europe-west1"): "BE",
-    ("gcp", "europe-west2"): "GB",
-    ("gcp", "europe-west3"): "DE",
-    ("gcp", "europe-west4"): "NL",
-    ("gcp", "europe-north1"): "FI",
-    ("gcp", "asia-east1"): "TW",
-    ("gcp", "asia-northeast1"): "JP-TK",
-    ("gcp", "australia-southeast1"): "AU-NSW",
-    # Azure
-    ("azure", "eastus"): "US-MIDA-PJM",
-    ("azure", "eastus2"): "US-MIDA-PJM",
-    ("azure", "westus"): "US-CAL-CISO",
-    ("azure", "westus2"): "US-NW-PACW",
-    ("azure", "westeurope"): "NL",
-    ("azure", "northeurope"): "IE",
-    ("azure", "uksouth"): "GB",
-    ("azure", "germanywestcentral"): "DE",
-    ("azure", "swedencentral"): "SE",
-    ("azure", "francecentral"): "FR",
-    ("azure", "japaneast"): "JP-TK",
-    ("azure", "australiaeast"): "AU-NSW",
-    ("azure", "canadacentral"): "CA-ON",
-}
+from carbonshift.core.data.region_zones import REGION_ZONES
 
 BASE_URL = "https://api.electricitymap.org/v3"
 DEFAULT_CACHE_TTL_SECONDS = 3600  # 1 hour
@@ -133,7 +78,7 @@ class ElectricityMapsClient:
 
     def _try_live(self, provider: str, region: str) -> CarbonIntensityResult | None:
         """Try to fetch live data, return None on any failure."""
-        zone = _REGION_TO_ZONE.get((provider, region))
+        zone = REGION_ZONES.get(provider, {}).get(region)
         if zone is None:
             return None
 

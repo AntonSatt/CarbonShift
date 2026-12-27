@@ -3,7 +3,6 @@
 from collections.abc import Callable
 from typing import Any
 
-from carbonshift.core.data.grid_intensity import AZURE_GRID_INTENSITY
 from carbonshift.core.data.instance_types import AZURE_INSTANCE_TYPES, InstanceSpec
 from carbonshift.core.models import (
     CloudProvider,
@@ -16,15 +15,6 @@ from carbonshift.core.providers.base import CloudProviderBase
 
 class AzureProvider(CloudProviderBase):
     """Azure provider — maps Terraform azurerm_* resources to ResourceSpec."""
-
-    def get_regions(self) -> list[str]:
-        return sorted(AZURE_GRID_INTENSITY.keys())
-
-    def get_carbon_intensity(self, region: str) -> float:
-        intensity = AZURE_GRID_INTENSITY.get(region)
-        if intensity is None:
-            raise ValueError(f"Unknown Azure region: {region}")
-        return intensity
 
     def get_instance_spec(self, instance_type: str) -> InstanceSpec | None:
         return AZURE_INSTANCE_TYPES.get(instance_type)

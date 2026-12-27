@@ -144,14 +144,13 @@ Derived from Crucial (~0.375 W/GB) and Micron (~0.408 W/GB) DDR4 DIMM specificat
 
 PUE represents data center overhead — cooling, lighting, security, networking equipment, power distribution losses. A PUE of 1.0 means zero overhead; the industry average is ~1.56.
 
-| Provider | PUE Used | Self-Reported Average | Source |
+| Provider | Global (2025) | Regional figures | Source |
 |---|---|---|---|
-| AWS | 1.135 | 1.15 | CCF / AWS sustainability reports |
-| GCP | 1.1 | 1.09 | CCF / Google data center efficiency page |
-| Azure | 1.185 | 1.16 | CCF / Microsoft sustainability reports |
-| Industry average | 1.56 | — | Uptime Institute |
+| AWS | 1.14 | Most regions, 1.06 to 1.46 | [AWS](https://sustainability.aboutamazon.com/products-services/aws-cloud) |
+| GCP | 1.09 | Where Google runs its own campus | [Google](https://datacenters.google/efficiency) |
+| Azure | 1.17 | None published per region | [Microsoft](https://datacenters.microsoft.com/sustainability/efficiency/) |
 
-**Known limitation:** These are fleet-wide averages. Individual data centers vary (from 1.04 for best-in-class to 1.35+ for older facilities). We don't know which specific data center serves a given region.
+We use the regional figure when there is one and the global figure otherwise. The values are in `core/data/pue.py`.
 
 ---
 
@@ -159,23 +158,24 @@ PUE represents data center overhead — cooling, lighting, security, networking 
 
 The carbon intensity of the electricity grid varies enormously by region. This is the single biggest factor in regional carbon differences — the same workload can emit 50x more in one region vs another.
 
-**Example values (gCO2e/kWh):**
+**Example values (gCO2e/kWh, 2025):**
 
-| Region | Location | Approx. Intensity | Why |
-|---|---|---|---|
-| eu-north-1 (AWS) / europe-north1 (GCP) | Stockholm/Finland | 3-39 | Hydro + nuclear + wind |
-| ca-central-1 (AWS) | Canada | ~120 | Hydro-heavy grid |
-| eu-central-1 (AWS) | Frankfurt | ~300 | Mixed grid with coal |
-| us-east-1 (AWS) | N. Virginia | ~379 | Natural gas + coal |
-| us-west-1 (AWS) | N. California | ~322 | Mixed with renewables |
-| asia-south1 (GCP) | Mumbai | ~679 | Coal-heavy grid |
+| Region | Grid | Intensity |
+|---|---|---|
+| eu-north-1 (AWS) / swedencentral (Azure) | Sweden, SE3 | 20 |
+| eu-west-3 (AWS) | France | 31 |
+| ca-central-1 (AWS) | Quebec | 41 |
+| eu-central-1 (AWS) | Germany | 342 |
+| us-east-1 (AWS) | PJM | 418 |
+| ap-south-1 (AWS) | Western India | 653 |
 
-**Data sources:**
-- **US regions:** [EPA eGRID](https://www.epa.gov/egrid) emission factors by NERC subregion
-- **Europe:** [European Environment Agency (EEA)](https://www.eea.europa.eu/) country-level factors
-- **International:** [carbonfootprint.com](https://www.carbonfootprint.com/) country-level factors
-- **GCP-specific:** Google publishes per-region data including Carbon Free Energy % at [GoogleCloudPlatform/region-carbon-info](https://github.com/GoogleCloudPlatform/region-carbon-info)
-- **Real-time (future):** [Electricity Maps](https://www.electricitymaps.com/) provides hourly carbon intensity for 190+ countries
+**Source:** [Electricity Maps](https://www.electricitymaps.com/) yearly averages, republished by the [Green Web Foundation](https://developers.thegreenwebfoundation.org/co2js/data/electricity-maps/) under the Open Database License. The figures are consumption-based: they include imported electricity.
+
+**One source for all regions.** Sources count differently (direct or lifecycle emissions, production or consumption, average or marginal), so mixing them would make the ranking meaningless. Other sources give other levels: for Sweden in 2025, Ember reports about 35 g and Google 19 g, against 21 g here.
+
+**Which grid a region draws from** is listed in `core/data/region_zones.py`.
+
+**Location-based, not market-based.** We count the electricity that is physically in the local grid. The providers' own tools often subtract renewable energy they have bought, so they can show much lower numbers.
 
 ---
 
@@ -220,7 +220,7 @@ These are estimates, not exact measurements. Cloud providers don't expose per-in
 3. **Custom silicon lacks data** — AWS Graviton, Apple Silicon, etc. have no SPECpower entries
 4. **Storage coefficients are from 2020** — disk technology continues evolving
 5. **Networking energy is highly uncertain** — estimates span four orders of magnitude in the literature
-6. **PUE is a fleet average** — individual data centers vary significantly
+6. **PUE is an average** for a region or a whole provider, individual data centers vary
 7. **Grid intensity is typically annual average** — actual intensity can vary 10x within a single day
 8. **No confidence intervals** — all estimates are point values, not ranges
 
