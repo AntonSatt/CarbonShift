@@ -21,41 +21,60 @@
   </nav>
 </header>
 
-<div class="source">
-  <div class="choices" id="input" role="group" aria-label="What to compare"></div>
-  <div id="plan" hidden>
-    <label class="file">Choose plan.json<input type="file" id="plan-file" accept=".json,.tfstate,application/json"></label>
-    <span id="plan-status">Create it with: <code>terraform show -json tfplan &gt; plan.json</code></span>
-    <p>The file is read in your browser. Only types, sizes and regions are sent. Names, tags and secrets stay with you.</p>
+<div class="ask">
+  <h1>Where should your servers run?</h1>
+  <p>Say what you run today. The map shows where the same servers would emit less and cost less.</p>
+  <div class="inputs">
+    <div class="choices" id="input" role="group" aria-label="What to compare"></div>
+
+    <form id="workload">
+      <span>I run</span>
+      <input id="count" type="number" inputmode="numeric" min="1" max="100000" value="12" aria-label="Number of servers">
+      <select id="type" aria-label="Server type"></select>
+      <span>on</span>
+      <select id="provider" aria-label="Cloud today"></select>
+      <span>in</span>
+      <select id="region" aria-label="Region today"></select>
+      <details id="more-options">
+        <summary>More options</summary>
+        <div>
+          <label>My users are in<select id="users"></select></label>
+          <label>CPU load, %<input id="cpu" type="number" inputmode="numeric" min="0" max="100" placeholder="Unknown"></label>
+          <label>Hours a month<input id="hours" type="number" inputmode="numeric" min="1" max="744" value="730"></label>
+        </div>
+      </details>
+    </form>
+
+    <div id="plan" hidden>
+      <label class="file">Choose plan.json<input type="file" id="plan-file" accept=".json,.tfstate,application/json"></label>
+      <span id="plan-status">Create it with: <code>terraform show -json tfplan &gt; plan.json</code></span>
+      <p>The file is read in your browser. Only types, sizes and regions are sent. Names, tags and secrets stay with you.</p>
+    </div>
   </div>
 </div>
 
-<form id="workload">
-  <label class="count">Servers<input id="count" type="number" inputmode="numeric" min="1" max="100000" value="12"></label>
-  <label class="provider">Cloud today<select id="provider"></select></label>
-  <label class="type">Server type<select id="type"></select></label>
-  <label class="region">Region today<select id="region"></select></label>
-  <label class="users">Your users are in<select id="users"></select></label>
-  <details id="more-options">
-    <summary>More options</summary>
-    <div>
-      <label>CPU load, %<input id="cpu" type="number" inputmode="numeric" min="0" max="100" placeholder="Unknown"></label>
-      <label>Hours a month<input id="hours" type="number" inputmode="numeric" min="1" max="744" value="730"></label>
-    </div>
-  </details>
-</form>
-
 <main>
-  <section class="map" aria-label="Map">
-    <svg id="map" role="img" aria-label="Cloud regions, coloured by emissions from electricity. The list has the same places."></svg>
-    <div class="choices" id="view" role="group" aria-label="Area"></div>
-    <div class="legend">Electricity, g CO2e per kWh<i id="ramp"></i><span><span>0</span><span>350</span><span>700</span></span></div>
+  <section class="map" id="map" aria-label="Map. The list has the same places.">
+    <canvas></canvas>
+    <svg aria-hidden="true"></svg>
+    <div class="choices" id="view" role="group" aria-label="Area to compare"></div>
+    <div class="zoom" role="group" aria-label="Zoom">
+      <button type="button" id="zoom-in" aria-label="Zoom in">+</button>
+      <button type="button" id="zoom-out" aria-label="Zoom out">&minus;</button>
+      <button type="button" id="zoom-reset" aria-label="Show the whole area again">
+        <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M3 7V3h4M13 3h4v4M17 13v4h-4M7 17H3v-4" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+      </button>
+    </div>
+    <p class="hint">Drag to move, scroll or pinch to zoom. Click a dot to compare it.</p>
+    <div class="legend">Electricity, g CO2e per kWh<i id="ramp"></i><span><span>0, clean</span><span>700, dirty</span></span></div>
+    <div class="tip" hidden></div>
   </section>
 
   <section class="answer" aria-label="Answer">
     <div class="verdict" aria-live="polite">
-      <h1 id="headline">Where should your servers run?</h1>
-      <p id="place">Loading</p>
+      <p id="kind">Best place</p>
+      <h2 id="headline">Calculating</h2>
+      <p id="place"></p>
       <div class="change">
         <div><b id="carbon-change"></b><span id="carbon-note"></span></div>
         <div><b id="cost-change"></b><span id="cost-note"></span></div>

@@ -71,9 +71,8 @@ src/carbonshift/
 1. Add it to `CloudProvider` in `core/models.py`.
 2. In `core/data/`: regions with grid zone and owner in `region_zones.py`, name and position in `region_locations.json`, PUE in `pue.py` and power use in `coefficients.py`. Name the source of every number.
 3. Fetch prices, and server types if the price list has them, in `scripts/update_prices.py`, and run it.
-4. Redraw the map, see `scripts/map/make.js`.
-5. Add its name and defaults at the top of `web/static/app.js`.
-6. To read its Terraform resources, add a class in `core/providers/` and register it in `core/providers/__init__.py`. Attributes it reads go in `PLAN_FIELDS`.
+4. Add its name and defaults at the top of `web/static/app.js`.
+5. To read its Terraform resources, add a class in `core/providers/` and register it in `core/providers/__init__.py`. Attributes it reads go in `PLAN_FIELDS`.
 
 ## How to Add a New Resource Type
 

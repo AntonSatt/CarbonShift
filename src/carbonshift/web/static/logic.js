@@ -55,15 +55,6 @@ function balanced(places, goals) {
   return (a, b) => score(a) - score(b);
 }
 
-// Great circle distance between two points with lat and lon
-export function kilometres(a, b) {
-  const rad = (degrees) => (degrees * Math.PI) / 180;
-  const h =
-    Math.sin(rad(b.lat - a.lat) / 2) ** 2 +
-    Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(rad(b.lon - a.lon) / 2) ** 2;
-  return 2 * 6371 * Math.asin(Math.sqrt(h));
-}
-
 // The comparison as text, for an AI assistant or a colleague
 export function asText({ workload, today, places, users, distance, sources, link }) {
   const row = (place, note = "") => {
