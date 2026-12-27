@@ -234,4 +234,5 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for detailed development guidelines.
 
 ## License
 
-MIT
+The code is [MIT](LICENSE). The grid data is a separate file under the
+[Open Database License](src/carbonshift/core/data/grid/README.md), from Electricity Maps.
