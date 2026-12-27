@@ -9,6 +9,7 @@ from rich.console import Console
 from carbonshift.core.calculators.carbon import calculate_carbon
 from carbonshift.core.calculators.cost import estimate_cost
 from carbonshift.core.calculators.equivalencies import kg_co2_to_equivalencies
+from carbonshift.core.data.grid_intensity import GRID_SOURCE
 from carbonshift.core.models import ScanResult
 from carbonshift.exceptions import CarbonShiftError
 from carbonshift.formatters.json_fmt import format_json
@@ -93,6 +94,7 @@ def report(
         total_estimated_cost_usd=round(total_cost, 2) if total_cost > 0 else None,
         resource_count=len(estimates),
         source_file=str(terraform),
+        grid_data=GRID_SOURCE,
     )
 
     # Output the main table/report

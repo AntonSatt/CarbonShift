@@ -29,6 +29,7 @@ Rework of https://github.com/AntonSatt/carbon_shift_website — that was the MVP
 
 ## Conventions
 - All coefficients and data come from docs/METHODOLOGY.md. Keep data files in sync.
+- Grid data is generated: run `python scripts/update_grid_data.py YEAR`, never edit the JSON by hand. It has its own licence (ODbL).
 - Use Pydantic models for all structured data crossing module boundaries.
 - Providers are pluggable: implement CloudProviderBase for new clouds.
 - Type hints everywhere. mypy strict mode.

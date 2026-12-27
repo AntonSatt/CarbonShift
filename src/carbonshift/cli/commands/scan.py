@@ -8,6 +8,7 @@ from rich.console import Console
 
 from carbonshift.core.calculators.carbon import calculate_carbon
 from carbonshift.core.calculators.cost import estimate_cost
+from carbonshift.core.data.grid_intensity import GRID_SOURCE
 from carbonshift.core.models import ResourceSpec, ScanResult
 from carbonshift.exceptions import CarbonShiftError
 from carbonshift.formatters.json_fmt import format_json
@@ -237,6 +238,7 @@ def scan(
         provider=scan_provider,
         source_file=source_label,
         grid_intensity_source=grid_source,
+        grid_data=GRID_SOURCE,
     )
 
     # Output

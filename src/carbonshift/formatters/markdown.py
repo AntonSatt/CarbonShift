@@ -45,5 +45,8 @@ def format_markdown(result: ScanResult) -> str:
         footer += f" | ${result.total_estimated_cost_usd:,.2f}/month"
 
     lines.extend(["", footer])
+    if result.grid_data:
+        source = result.grid_data
+        lines.extend(["", f"Grid data: [{source.name} {source.year}]({source.url})"])
 
     return "\n".join(lines)

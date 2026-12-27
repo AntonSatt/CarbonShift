@@ -54,6 +54,18 @@ class ResourceSpec(BaseModel):
     monthly_data_transfer_gb: float = 0.0
 
 
+class DataSource(BaseModel):
+    """Where a set of numbers comes from."""
+
+    name: str
+    year: int
+    unit: str
+    basis: str
+    license: str
+    url: str
+    retrieved: str
+
+
 class CarbonEstimate(BaseModel):
     """Carbon emission estimate for a single resource."""
 
@@ -73,7 +85,8 @@ class CarbonEstimate(BaseModel):
     # For display
     total_carbon_kg_per_month: float = 0.0
 
-    # Grid info
+    # Data center overhead and grid info
+    pue: float = 1.0
     grid_intensity_gco2_per_kwh: float = 0.0
     grid_intensity_source: str = "static"  # "static" or "live"
 
@@ -110,6 +123,7 @@ class ScanResult(BaseModel):
     provider: CloudProvider | None = None
     source_file: str = ""
     grid_intensity_source: str = "static"
+    grid_data: DataSource | None = None  # the static data set, also behind --live fallbacks
 
 
 class CrossCloudComparison(BaseModel):
