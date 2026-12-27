@@ -35,18 +35,34 @@ def parse_terraform_json(path: str | Path) -> list[ResourceSpec]:
     except json.JSONDecodeError as e:
         raise ParseError(f"Invalid JSON in {path}: {e}") from e
 
-    # Detect format
-    if "format_version" in data:
+    try:
+        return parse_terraform_data(data)
+    except ParseError as e:
+        raise ParseError(f"{e} ({path})") from e
+
+
+def parse_terraform_data(data: Any) -> list[ResourceSpec]:
+    """Return resource specs from the content of a plan or state file."""
+    data = _without_nulls(data)
+    if isinstance(data, dict) and "format_version" in data:
         # terraform show -json output (plan or state)
         return _parse_show_json(data)
-    elif "version" in data and "resources" in data:
+    if isinstance(data, dict) and "version" in data and "resources" in data:
         # Raw .tfstate file
         return _parse_tfstate(data)
-    else:
-        raise ParseError(
-            f"Unrecognized Terraform JSON format in {path}. "
-            "Expected output from 'terraform show -json' or a .tfstate file."
-        )
+    raise ParseError(
+        "Unrecognized Terraform JSON format. "
+        "Expected output from 'terraform show -json' or a .tfstate file."
+    )
+
+
+def _without_nulls(value: Any) -> Any:
+    """Terraform writes null for everything that is not set or not known yet."""
+    if isinstance(value, dict):
+        return {k: _without_nulls(v) for k, v in value.items() if v is not None}
+    if isinstance(value, list):
+        return [_without_nulls(v) for v in value if v is not None]
+    return value
 
 
 def _parse_show_json(data: dict[str, Any]) -> list[ResourceSpec]:
@@ -99,6 +115,8 @@ def _extract_resources_from_module(
     resources: list[ResourceSpec] = []
 
     for resource in module.get("resources", []):
+        if resource.get("mode") == "data":
+            continue  # only read by the plan, not run by it
         tf_type = resource.get("type", "")
         values = resource.get("values", {})
 
@@ -126,65 +144,30 @@ def _extract_resources_from_module(
     return resources
 
 
+DEFAULT_REGIONS = {"aws": "us-east-1", "google": "us-central1", "azurerm": "eastus"}
+
+
 def _extract_provider_regions(data: dict[str, Any]) -> dict[str, str]:
-    """Extract regions from all provider configurations.
-
-    Returns a dict mapping provider prefix to region, e.g.:
-    {"aws": "us-east-1", "google": "us-central1", "azurerm": "eastus"}
-    """
-    config = data.get("configuration", {})
-    provider_config = config.get("provider_config", {})
-
-    regions: dict[str, str] = {}
-
-    # AWS
-    aws_config = provider_config.get("aws", {})
-    aws_region = _extract_region_from_provider(aws_config)
-    if aws_region:
-        regions["aws"] = aws_region
-    else:
-        regions["aws"] = "us-east-1"
-
-    # GCP
-    google_config = provider_config.get("google", {})
-    google_region = _extract_region_from_provider(google_config)
-    if google_region:
-        regions["google"] = google_region
-    else:
-        regions["google"] = "us-central1"
-
-    # Azure
-    azurerm_config = provider_config.get("azurerm", {})
-    # Azure doesn't use region in provider block; it uses location per resource
-    azure_region = _extract_region_from_provider(azurerm_config)
-    if azure_region:
-        regions["azurerm"] = azure_region
-    else:
-        regions["azurerm"] = "eastus"
-
-    return regions
+    """The region of each provider block, by provider prefix, or a default."""
+    providers = data.get("configuration", {}).get("provider_config", {})
+    variables = data.get("variables", {})
+    return {
+        prefix: _extract_region_from_provider(providers.get(prefix, {}), variables) or default
+        for prefix, default in DEFAULT_REGIONS.items()
+    }
 
 
-def _extract_region_from_provider(provider_cfg: dict[str, Any]) -> str | None:
-    """Extract region from a single provider configuration block."""
+def _extract_region_from_provider(
+    provider_cfg: dict[str, Any], variables: dict[str, Any]
+) -> str | None:
+    """Region from a provider block, written out or taken from a variable."""
     expressions = provider_cfg.get("expressions", {})
-
-    # Check 'region' expression (AWS, GCP)
-    region_expr = expressions.get("region", {})
-    if "constant_value" in region_expr:
-        return str(region_expr["constant_value"])
-
-    # Check 'project' and 'region' for GCP
-    # Check 'location' for Azure (less common at provider level)
-    location_expr = expressions.get("location", {})
-    if "constant_value" in location_expr:
-        return str(location_expr["constant_value"])
-
+    for name in ("region", "location"):
+        expression = expressions.get(name, {})
+        if "constant_value" in expression:
+            return str(expression["constant_value"])
+        for reference in expression.get("references", []):
+            value = variables.get(reference.removeprefix("var."), {}).get("value")
+            if reference.startswith("var.") and isinstance(value, str):
+                return value
     return None
-
-
-# Keep backward-compatible name for any external callers
-def _extract_provider_region(data: dict[str, Any]) -> str:
-    """Legacy: extract the AWS region from provider configuration."""
-    regions = _extract_provider_regions(data)
-    return regions.get("aws", "us-east-1")

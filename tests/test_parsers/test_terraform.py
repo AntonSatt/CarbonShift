@@ -6,7 +6,7 @@ import pytest
 
 from carbonshift.core.models import CloudProvider, ResourceType
 from carbonshift.exceptions import ParseError
-from carbonshift.parsers.terraform import parse_terraform_json
+from carbonshift.parsers.terraform import parse_terraform_data, parse_terraform_json
 
 
 class TestParseShowJson:
@@ -123,3 +123,48 @@ class TestParseErrors:
         unknown.write_text('{"something": "else"}')
         with pytest.raises(ParseError, match="Unrecognized"):
             parse_terraform_json(unknown)
+
+
+class TestRealPlans:
+    """Plans as Terraform writes them, with nulls, variables and data sources."""
+
+    PLAN = {
+        "format_version": "1.2",
+        "variables": {"region": {"value": "eu-north-1"}},
+        "planned_values": {
+            "root_module": {
+                "resources": [
+                    {
+                        "address": "aws_instance.web",
+                        "mode": "managed",
+                        "type": "aws_instance",
+                        "values": {
+                            "instance_type": "m5.large",
+                            "tags": None,
+                            "availability_zone": None,
+                            "root_block_device": [{"volume_size": None}],
+                        },
+                    },
+                    {
+                        "address": "data.aws_instance.old",
+                        "mode": "data",
+                        "type": "aws_instance",
+                        "values": {"instance_type": "m5.large"},
+                    },
+                ]
+            }
+        },
+        "configuration": {
+            "provider_config": {"aws": {"expressions": {"region": {"references": ["var.region"]}}}}
+        },
+    }
+
+    def test_nulls_variables_and_data_sources(self):
+        [web] = parse_terraform_data(self.PLAN)
+        assert web.region == "eu-north-1"
+        assert web.instance_type == "m5.large"
+
+    def test_other_json_is_refused(self):
+        for data in ([], {}, "text", None):
+            with pytest.raises(ParseError):
+                parse_terraform_data(data)
