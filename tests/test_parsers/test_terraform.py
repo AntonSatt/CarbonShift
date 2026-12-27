@@ -1,12 +1,17 @@
 """Tests for the Terraform parser."""
 
+import re
 from pathlib import Path
 
 import pytest
 
 from carbonshift.core.models import CloudProvider, ResourceType
 from carbonshift.exceptions import ParseError
-from carbonshift.parsers.terraform import parse_terraform_data, parse_terraform_json
+from carbonshift.parsers.terraform import (
+    PLAN_FIELDS,
+    parse_terraform_data,
+    parse_terraform_json,
+)
 
 
 class TestParseShowJson:
@@ -168,3 +173,17 @@ class TestRealPlans:
         for data in ([], {}, "text", None):
             with pytest.raises(ParseError):
                 parse_terraform_data(data)
+
+
+def test_plan_fields_cover_everything_the_providers_read():
+    """A field that is missing here would be stripped by the web app without notice."""
+    names = {
+        "bucket", "cluster", "cluster_id", "comment", "container", "display_name", "function_name",
+        "id", "identifier", "name", "Name", "node_group_name", "service_name", "tags",
+    }  # fmt: skip
+    providers = Path(__file__).parents[2] / "src/carbonshift/core/providers"
+    read = set()
+    for file in providers.glob("*.py"):
+        read |= set(re.findall(r'\.get\(\s*"([a-zA-Z]\w*)"', file.read_text()))
+    assert read - names <= set(PLAN_FIELDS)
+    assert not names & set(PLAN_FIELDS)

@@ -144,6 +144,20 @@ def _extract_resources_from_module(
     return resources
 
 
+# The attributes that the providers read, except names. The web app sends only these.
+PLAN_FIELDS = [
+    "allocated_storage", "availability_zone", "available_memory", "billing_mode", "boot_disk",
+    "capacity", "capacity_gb", "containers", "cpu", "default_node_pool", "desired_count",
+    "desired_size", "disk_size", "disk_size_gb", "family", "file_shares", "initialize_params",
+    "instance_class", "instance_type", "instance_types", "launch_type", "limits", "location",
+    "machine_type", "max_size_gb", "memory", "memory_size", "memory_size_gb",
+    "min_instance_count", "node_config", "node_count", "node_type", "num_cache_nodes",
+    "num_nodes", "os_disk", "processing_units", "read_capacity", "region", "resources",
+    "root_block_device", "scaling", "scaling_config", "service_config", "settings", "size",
+    "sku_name", "storage_account_type", "storage_mb", "storage_type", "template", "tier",
+    "type", "vm_size", "volume_size", "write_capacity", "zone",
+]  # fmt: skip
+
 DEFAULT_REGIONS = {"aws": "us-east-1", "google": "us-central1", "azurerm": "eastus"}
 
 

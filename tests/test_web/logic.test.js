@@ -4,6 +4,8 @@ import { test } from "node:test";
 
 // The package has no package.json, so load the module by its text
 const source = await readFile(new URL("../../src/carbonshift/web/static/logic.js", import.meta.url), "utf8");
+const planSource = await readFile(new URL("../../src/carbonshift/web/static/plan.js", import.meta.url), "utf8");
+const { strip } = await import(`data:text/javascript,${encodeURIComponent(planSource)}`);
 const { asText, byChoice, colour, isEU, kilometres, kilos, rank } = await import(`data:text/javascript,${encodeURIComponent(source)}`);
 
 const place = (name, carbon, cost) => ({ name, total_carbon_kg_per_month: carbon, cost_usd_per_month: cost });
@@ -63,7 +65,40 @@ test("the text for an AI has the figures, the range and the source", () => {
   const full = (p) => ({ ...p, provider: "aws", region: "r", instance_types: { a: "m5.large" }, low_carbon_kg_per_month: 1, high_carbon_kg_per_month: 50 });
   const text = asText({ workload: "12 x m5.large", today: full(today), places: [full(good), full(place("unsold", 1, null))], sources: "Grid X", link: "https://example.com/?a=1" });
   assert.match(text, /today \(aws r\), today \| m5\.large \| 30 kg \(1\.0 kg to 50 kg\) \| \$100/);
-  assert.match(text, /not sold there/);
+  assert.match(text, /no comparable price/);
   assert.match(text, /Grid X/);
   assert.match(text, /example\.com/);
+});
+
+const FIELDS = ["instance_type", "root_block_device", "volume_size"];
+const SECRET = { instance_type: "m5.large", user_data: "PASSWORD=hunter2", tags: { Name: "payroll" }, arn: "arn:aws:123456789012", root_block_device: [{ volume_size: 50, kms_key_id: "key" }] };
+
+test("only allowed fields leave the browser", () => {
+  const file = {
+    format_version: "1.2",
+    variables: { region: { value: "eu-north-1" }, db_password: { value: "hunter2" } },
+    planned_values: {
+      root_module: {
+        resources: [{ address: "aws_instance.payroll", mode: "managed", type: "aws_instance", values: SECRET }],
+        child_modules: [{ resources: [{ address: "module.x.random_password.p", type: "random_password", values: { result: "hunter2" } }] }],
+      },
+    },
+    configuration: { provider_config: { aws: { expressions: { region: { references: ["var.region"] }, access_key: { constant_value: "AKIA" } } } } },
+  };
+  const { plan, addresses } = strip(JSON.stringify(file), FIELDS);
+  assert.deepEqual(addresses, ["aws_instance.payroll"]);
+  assert.doesNotMatch(JSON.stringify(plan), /hunter2|payroll|123456789012|AKIA|key/);
+  assert.deepEqual(plan.planned_values.root_module.resources[0].values, { instance_type: "m5.large", root_block_device: [{ volume_size: 50 }] });
+  assert.equal(plan.configuration.provider_config.aws.expressions.region.constant_value, "eu-north-1");
+});
+
+test("a state file works too, without its secrets", () => {
+  const state = { version: 4, outputs: { password: { value: "hunter2" } }, resources: [{ mode: "managed", type: "aws_instance", name: "payroll", instances: [{ attributes: SECRET }] }, { mode: "data", type: "aws_ami", name: "x", instances: [{}] }] };
+  const { plan, addresses } = strip(JSON.stringify(state), FIELDS);
+  assert.deepEqual(addresses, ["aws_instance.payroll"]);
+  assert.doesNotMatch(JSON.stringify(plan), /hunter2|payroll/);
+});
+
+test("other files get an explanation", () => {
+  for (const text of ["not json", "[]", "null", "{}"]) assert.throws(() => strip(text, FIELDS), /terraform show/);
 });

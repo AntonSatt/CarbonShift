@@ -1,13 +1,20 @@
 """Tests for the web app."""
 
 import json
+from copy import deepcopy
 
 import pytest
 from fastapi.testclient import TestClient
 
 from carbonshift.core.data.region_locations import REGION_LOCATIONS
 from carbonshift.core.data.region_zones import REGION_ZONES
+from carbonshift.parsers.terraform import PLAN_FIELDS
 from carbonshift.web.app import STATIC, app
+from tests.conftest import (
+    SAMPLE_AZURE_TERRAFORM_JSON,
+    SAMPLE_GCP_TERRAFORM_JSON,
+    SAMPLE_TERRAFORM_SHOW_JSON,
+)
 
 client = TestClient(app)
 FRANKFURT = {"provider": "aws", "region": "eu-central-1", "instance_type": "m5.large"}
@@ -48,6 +55,43 @@ def test_every_offered_server_type_can_be_calculated():
             answer = client.get("/api/compare", params=query)
             assert answer.status_code == 200, query
             assert any(p["cost_usd_per_month"] for p in answer.json()["places"]), query
+
+
+def without_names(value):
+    """What plan.js does: keep only the allowed fields."""
+    if isinstance(value, dict):
+        return {k: without_names(v) for k, v in value.items() if k in PLAN_FIELDS}
+    return [without_names(v) for v in value] if isinstance(value, list) else value
+
+
+@pytest.mark.parametrize(
+    "plan", [SAMPLE_TERRAFORM_SHOW_JSON, SAMPLE_GCP_TERRAFORM_JSON, SAMPLE_AZURE_TERRAFORM_JSON]
+)
+def test_stripped_plan_gives_the_same_answer(plan):
+    plan, stripped = deepcopy(plan), deepcopy(plan)
+    for resource in plan["values"]["root_module"]["resources"]:
+        # The samples have hints of our own that Terraform never writes
+        resource["values"] = {k: v for k, v in resource["values"].items() if k[0] != "_"}
+    for resource in stripped["values"]["root_module"]["resources"]:
+        resource["values"] = without_names(resource["values"])
+    whole, less = (client.post("/api/compare-plan", json=p).json() for p in (plan, stripped))
+    assert whole["resource_count"] == less["resource_count"] > 1
+    for value in ("total_carbon_kg_per_month", "cost_usd_per_month"):
+        assert whole["comparison"]["current"][value] == less["comparison"]["current"][value]
+
+
+@pytest.mark.parametrize(
+    ("body", "status"),
+    [
+        (b"not json", 400),
+        (b"[]", 400),
+        (b'{"format_version": "1.0"}', 400),
+        (b'{"format_version": "1.0", "values": 3}', 400),
+        (b" " * 1_000_001, 413),
+    ],
+)
+def test_bad_plans_are_refused(body, status):
+    assert client.post("/api/compare-plan", content=body).status_code == status
 
 
 def test_every_region_is_on_the_map():

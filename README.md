@@ -20,7 +20,9 @@ CarbonShift scans your Terraform plans and live cloud accounts to estimate carbo
 
 ## Web App
 
-A map of every AWS, Azure and Google Cloud region, next to a ranked list. Say what you run and where, and see where it would emit and cost less. The address holds the whole comparison, so it can be shared.
+A map of every AWS, Azure and Google Cloud region, next to a ranked list. Say what you run and where, and see where it would emit and cost less. The address holds the whole comparison, so it can be shared. "Copy for your AI" gives the same figures as text.
+
+It also takes a Terraform plan or state file. The browser keeps only types, sizes and regions before anything is sent, so names, tags and secrets stay on your computer.
 
 ```bash
 docker build --target web -t carbonshift-web .

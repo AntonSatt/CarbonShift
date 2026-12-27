@@ -21,6 +21,15 @@
   </nav>
 </header>
 
+<div class="source">
+  <div class="choices" id="input" role="group" aria-label="What to compare"></div>
+  <div id="plan" hidden>
+    <label class="file">Choose plan.json<input type="file" id="plan-file" accept=".json,.tfstate,application/json"></label>
+    <span id="plan-status">Create it with: <code>terraform show -json tfplan &gt; plan.json</code></span>
+    <p>The file is read in your browser. Only types, sizes and regions are sent. Names, tags and secrets stay with you.</p>
+  </div>
+</div>
+
 <form id="workload">
   <label class="count">Servers<input id="count" type="number" inputmode="numeric" min="1" max="100000" value="12"></label>
   <label class="provider">Cloud today<select id="provider"></select></label>

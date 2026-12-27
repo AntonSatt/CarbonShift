@@ -16,7 +16,7 @@ Rework of https://github.com/AntonSatt/carbon_shift_website — that was the MVP
 - `src/carbonshift/core/scan.py` - The one way from resources to a result. New entry points call this.
 - `src/carbonshift/core/compare.py` - The one way to compare places. Never return a guessed price: leave it out and name the resource in `no_price_for`.
 - `src/carbonshift/mcp_server.py` - MCP server for AI assistants, three tools on the same engine
-- `src/carbonshift/web/` - The web app: FastAPI and plain JavaScript modules, no build step. Decisions live in `static/logic.js`, which has its own tests. Values become text or attributes, never HTML.
+- `src/carbonshift/web/` - The web app: FastAPI and plain JavaScript modules, no build step. Decisions live in `static/logic.js`, which has its own tests. Values become text or attributes, never HTML. `static/plan.js` strips Terraform files in the browser: a field the engine should read must be in `PLAN_FIELDS`, and never a name or a secret.
 - `scripts/map/` - Draws `web/static/map.json`. Run it after adding a region or moving one in `region_locations.json`
 - `src/carbonshift/parsers/` - Terraform/infrastructure parsers
 - `src/carbonshift/formatters/` - Output formatters (table, JSON, markdown)
