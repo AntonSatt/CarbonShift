@@ -8,16 +8,28 @@ from carbonshift.core.data.instance_types import (
     GCP_INSTANCE_TYPES,
     InstanceSpec,
 )
-from carbonshift.core.data.server_prices import hourly_price
+from carbonshift.core.data.server_prices import FETCHED_TYPES, hourly_price
 
 INSTANCE_TYPES: dict[str, dict[str, InstanceSpec]] = {
     "aws": AWS_INSTANCE_TYPES,
     "gcp": GCP_INSTANCE_TYPES,
     "azure": AZURE_INSTANCE_TYPES,
+    **{
+        provider: {
+            name: InstanceSpec(vcpus=int(t["vcpus"]), memory_gb=float(t["memory_gb"]))
+            for name, t in types.items()
+        }
+        for provider, types in FETCHED_TYPES.items()
+    },
 }
 
-# Burstable servers share their CPU, so they only replace each other
-_BURSTABLE = ("t2.", "t3.", "t3a.", "t4g.", "Standard_B")
+# Servers that share their CPU with others only replace each other
+_SHARED = ("t2.", "t3.", "t3a.", "t4g.", "Standard_B")
+
+
+def _is_shared(provider: str, name: str) -> bool:
+    fetched = FETCHED_TYPES.get(provider, {}).get(name)
+    return bool(fetched["shared"]) if fetched else name.startswith(_SHARED)
 
 
 @cache
@@ -32,7 +44,7 @@ def find_equivalent(provider: str, instance_type: str, target: str, region: str)
     if provider == target:
         return instance_type
 
-    may_burst = instance_type.startswith(_BURSTABLE)
+    may_share = _is_shared(provider, instance_type)
     prices = {
         name: price
         for name, spec in INSTANCE_TYPES[target].items()
@@ -40,7 +52,7 @@ def find_equivalent(provider: str, instance_type: str, target: str, region: str)
         and spec.memory_gb >= wanted.memory_gb
         and spec.gpu_type == wanted.gpu_type
         and spec.gpu_count >= wanted.gpu_count
-        and (may_burst or not name.startswith(_BURSTABLE))
+        and (may_share or not _is_shared(target, name))
         and (price := hourly_price(target, name, region)) is not None
     }
     return min(prices, key=lambda name: prices[name], default=None)

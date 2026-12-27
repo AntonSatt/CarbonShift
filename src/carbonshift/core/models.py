@@ -22,6 +22,8 @@ class CloudProvider(StrEnum):
     AWS = "aws"
     GCP = "gcp"
     AZURE = "azure"
+    SCALEWAY = "scaleway"
+    OVHCLOUD = "ovhcloud"
 
 
 class ResourceSpec(BaseModel):
@@ -138,6 +140,7 @@ class PlaceEstimate(BaseModel):
     region: str
     name: str
     country: str
+    owner_country: str  # whose laws the provider answers to
     grid_intensity_gco2_per_kwh: float
     total_carbon_kg_per_month: float
     low_carbon_kg_per_month: float

@@ -5,6 +5,9 @@ Reported by the providers for 2025. A region without its own figure uses the glo
 Sources:
 - AWS: https://sustainability.aboutamazon.com/products-services/aws-cloud
 - Google: https://datacenters.google/efficiency (yearly figure for the nearest campus)
+- OVHcloud, financial year 2025:
+  https://www.ovhcloud.com/sites/default/files/external_files/kpis_fy25.pdf
+- Scaleway: average for 2024, taken from a secondary source
 - Azure: https://datacenters.microsoft.com/sustainability/efficiency/ (no regional figures)
 
 Regional figures were collected through the Green Software Foundation region table.
@@ -14,9 +17,15 @@ GLOBAL_PUE: dict[str, float] = {
     "aws": 1.14,
     "gcp": 1.09,
     "azure": 1.17,
+    "scaleway": 1.37,
+    "ovhcloud": 1.24,
 }
 
 REGION_PUE: dict[str, dict[str, float]] = {
+    "ovhcloud": {
+        "DE": 1.19,
+        "GRA": 1.21,
+    },
     "aws": {
         "af-south-1": 1.19,
         "ap-northeast-1": 1.25,

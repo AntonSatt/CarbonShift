@@ -4,7 +4,7 @@ from carbonshift.core.data.grid_intensity import GRID_INTENSITY, GRID_SOURCE
 from carbonshift.core.data.instance_match import INSTANCE_TYPES, find_equivalent
 from carbonshift.core.data.region_locations import REGION_LOCATIONS
 from carbonshift.core.data.region_mapping import get_equivalent_region
-from carbonshift.core.data.region_zones import REGION_ZONES
+from carbonshift.core.data.region_zones import OWNER_COUNTRY, REGION_ZONES
 from carbonshift.core.data.server_prices import PRICE_SOURCES, hourly_price
 from carbonshift.core.models import (
     CloudProvider,
@@ -101,6 +101,7 @@ def _estimate_at(
         region=region,
         name=REGION_LOCATIONS[provider.value][region]["name"],
         country=country_of(provider, region),
+        owner_country=OWNER_COUNTRY[provider.value],
         grid_intensity_gco2_per_kwh=GRID_INTENSITY[provider.value][region],
         total_carbon_kg_per_month=round(result.total_carbon_kg_per_month, 4),
         low_carbon_kg_per_month=round(result.low_carbon_kg_per_month, 4),

@@ -101,3 +101,27 @@ def test_unknown_values_get_a_suggestion():
         server(region="eu-nort-1")
     with pytest.raises(UnsupportedResourceError, match=r"m5\.large"):
         server(instance_type="m5.larg")
+
+
+def test_european_clouds_answer_to_european_law_everywhere():
+    result = compare_places([server()], all_places())
+    owners = {p.provider: p.owner_country for p in result.places}
+    assert owners == {
+        AWS: "US",
+        GCP: "US",
+        AZURE: "US",
+        CloudProvider.SCALEWAY: "FR",
+        CloudProvider.OVHCLOUD: "FR",
+    }
+
+
+def test_shared_servers_are_known_from_the_price_list():
+    assert find_equivalent("aws", "m5.large", "ovhcloud", "GRA") == "b3-8"
+    assert find_equivalent("aws", "t3.medium", "ovhcloud", "GRA") == "d2-4"
+
+
+def test_can_start_from_a_european_cloud():
+    start = to_resource(Server(provider="ovhcloud", region="DE", instance_type="b3-8"))
+    result = compare_places([start], all_places([AWS]))
+    assert result.current.cost_usd_per_month > 0
+    assert result.places[0].region == "eu-north-1"

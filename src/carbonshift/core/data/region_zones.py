@@ -125,4 +125,31 @@ REGION_ZONES: dict[str, dict[str, str]] = {
         "westus2": "US-NW-BPAT",  # Washington
         "westus3": "US-SW-AZPS",  # Arizona
     },
+    "scaleway": {
+        "fr-par": "FR",  # Paris
+        "it-mil": "IT-NO",  # Milan
+        "nl-ams": "NL",  # Amsterdam
+        "pl-waw": "PL",  # Warsaw
+    },
+    "ovhcloud": {
+        "BHS": "CA-QC",  # Beauharnois
+        "DE": "DE",  # Limburg
+        "GRA": "FR",  # Gravelines
+        "MIL": "IT-NO",  # Milan
+        "PAR": "FR",  # Paris
+        "RBX": "FR",  # Roubaix
+        "SBG": "FR",  # Strasbourg
+        "UK": "GB",  # London
+        "WAW": "PL",  # Warsaw
+    },
+}
+
+# Where the parent company is based. It decides which government can demand data,
+# wherever the servers are.
+OWNER_COUNTRY = {
+    "aws": "US",
+    "gcp": "US",
+    "azure": "US",
+    "scaleway": "FR",
+    "ovhcloud": "FR",
 }

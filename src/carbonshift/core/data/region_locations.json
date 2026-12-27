@@ -554,5 +554,74 @@
    "lat": 33.47,
    "lon": -112.06
   }
+ },
+ "scaleway": {
+  "fr-par": {
+   "name": "Paris",
+   "lat": 48.86,
+   "lon": 2.35
+  },
+  "it-mil": {
+   "name": "Milan",
+   "lat": 45.46,
+   "lon": 9.19
+  },
+  "nl-ams": {
+   "name": "Amsterdam",
+   "lat": 52.37,
+   "lon": 4.9
+  },
+  "pl-waw": {
+   "name": "Warsaw",
+   "lat": 52.23,
+   "lon": 21.01
+  }
+ },
+ "ovhcloud": {
+  "BHS": {
+   "name": "Beauharnois",
+   "lat": 45.31,
+   "lon": -73.87
+  },
+  "DE": {
+   "name": "Limburg",
+   "lat": 50.39,
+   "lon": 8.06
+  },
+  "GRA": {
+   "name": "Gravelines",
+   "lat": 50.99,
+   "lon": 2.13
+  },
+  "MIL": {
+   "name": "Milan",
+   "lat": 45.46,
+   "lon": 9.19
+  },
+  "PAR": {
+   "name": "Paris",
+   "lat": 48.86,
+   "lon": 2.35
+  },
+  "RBX": {
+   "name": "Roubaix",
+   "lat": 50.69,
+   "lon": 3.17
+  },
+  "SBG": {
+   "name": "Strasbourg",
+   "lat": 48.57,
+   "lon": 7.75
+  },
+  "UK": {
+   "name": "London",
+   "lat": 51.51,
+   "lon": -0.13
+  },
+  "WAW": {
+   "name": "Warsaw",
+   "lat": 52.23,
+   "lon": 21.01
+  }
  }
 }
