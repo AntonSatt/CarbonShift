@@ -16,6 +16,8 @@ Rework of https://github.com/AntonSatt/carbon_shift_website — that was the MVP
 - `src/carbonshift/core/scan.py` - The one way from resources to a result. New entry points call this.
 - `src/carbonshift/core/compare.py` - The one way to compare places. Never return a guessed price: leave it out and name the resource in `no_price_for`.
 - `src/carbonshift/mcp_server.py` - MCP server for AI assistants, three tools on the same engine
+- `src/carbonshift/web/` - The web app: FastAPI and plain JavaScript modules, no build step. Decisions live in `static/logic.js`, which has its own tests. Values become text or attributes, never HTML.
+- `scripts/map/` - Draws `web/static/map.json`. Run it after adding a region or moving one in `region_locations.json`
 - `src/carbonshift/parsers/` - Terraform/infrastructure parsers
 - `src/carbonshift/formatters/` - Output formatters (table, JSON, markdown)
 - `tests/` - pytest tests mirroring src structure
@@ -24,6 +26,8 @@ Rework of https://github.com/AntonSatt/carbon_shift_website — that was the MVP
 ## Commands
 - `pip install -e ".[dev]"` - Install for development
 - `pytest` - Run tests
+- `node --test tests/test_web/logic.test.js` - Test the decisions of the web app
+- `uvicorn carbonshift.web.app:app --reload` - Run the web app
 - `pytest --cov=carbonshift` - Run tests with coverage
 - `ruff check src/ tests/` - Lint
 - `ruff format src/ tests/` - Format

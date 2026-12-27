@@ -21,6 +21,9 @@ class Server(BaseModel):
     cpu_utilization_percent: float | None = Field(
         default=None, ge=0, le=100, description="Average CPU load. Leave out if unknown."
     )
+    hours_per_month: float = Field(
+        default=730, gt=0, le=744, description="Hours each server runs in a month"
+    )
 
 
 def to_resource(server: Server) -> ResourceSpec:
@@ -43,6 +46,7 @@ def to_resource(server: Server) -> ResourceSpec:
         region=server.region,
         instance_type=server.instance_type,
         count=server.count,
+        hours_per_month=server.hours_per_month,
         vcpus=spec.vcpus,
         memory_gb=spec.memory_gb,
         gpu_count=spec.gpu_count,

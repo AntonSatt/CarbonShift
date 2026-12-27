@@ -28,8 +28,9 @@ dependencies = [
 
 [project.optional-dependencies]
 mcp = ["mcp>=2.4,<3"]
+web = ["fastapi>=0.115,<1", "uvicorn>=0.30,<1"]
 dev = [
-    "carbonshift[mcp]",
+    "carbonshift[mcp,web]",
     "pytest-asyncio",
     "pytest>=7.0",
     "pytest-cov",

@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CarbonShift: where should your servers run?</title>
+<meta name="description" content="Compare emissions and cost for the same servers in every AWS, Azure and Google Cloud region.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="figtree.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="app.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<header>
+  <a class="brand" href="/">CarbonShift</a>
+  <nav>
+    <a href="https://github.com/AntonSatt/CarbonShift#use-it-from-your-ai-assistant">Use with AI</a>
+    <a href="https://github.com/AntonSatt/CarbonShift/blob/main/docs/METHODOLOGY.md">Method</a>
+    <a href="https://github.com/AntonSatt/CarbonShift">Source</a>
+  </nav>
+</header>
+
+<form id="workload">
+  <label class="count">Servers<input id="count" type="number" inputmode="numeric" min="1" max="100000" value="12"></label>
+  <label class="provider">Cloud today<select id="provider"></select></label>
+  <label class="type">Server type<select id="type"></select></label>
+  <label class="region">Region today<select id="region"></select></label>
+  <details id="more-options">
+    <summary>More options</summary>
+    <div>
+      <label>CPU load, %<input id="cpu" type="number" inputmode="numeric" min="0" max="100" placeholder="Unknown"></label>
+      <label>Hours a month<input id="hours" type="number" inputmode="numeric" min="1" max="744" value="730"></label>
+    </div>
+  </details>
+</form>
+
+<main>
+  <section class="map" aria-label="Map">
+    <svg id="map" role="img" aria-label="Cloud regions, coloured by emissions from electricity. The list has the same places."></svg>
+    <div class="choices" id="view" role="group" aria-label="Area"></div>
+    <div class="legend">Electricity, g CO2e per kWh<i id="ramp"></i><span><span>0</span><span>350</span><span>700</span></span></div>
+  </section>
+
+  <section class="answer" aria-label="Answer">
+    <div class="verdict" aria-live="polite">
+      <h1 id="headline">Where should your servers run?</h1>
+      <p id="place">Loading</p>
+      <div class="change">
+        <div><b id="carbon-change"></b><span id="carbon-note"></span></div>
+        <div><b id="cost-change"></b><span id="cost-note"></span></div>
+      </div>
+      <p id="comment"></p>
+      <button type="button" class="plain" id="copy">Copy link to this comparison</button>
+    </div>
+    <div class="filters">
+      <div class="choices" id="cloud" role="group" aria-label="Clouds to compare"></div>
+      <label class="check"><input type="checkbox" id="eu">Only regions in the EU</label>
+      <div class="rank"><span id="found"></span><div class="choices" id="sort" role="group" aria-label="Rank by"></div></div>
+    </div>
+    <ol id="list"></ol>
+    <button type="button" class="plain" id="show-all">Show all places</button>
+  </section>
+</main>
+
+<footer>
+  <p id="sources"></p>
+  <p>Ranges cover unknown CPU load and rough manufacturing data. The same guess is used everywhere, so places can still be compared. Estimates are location-based and will differ from your provider's own report.</p>
+  <p>Built by <a href="https://antonsatt.com">Anton Satterkvist</a>. It grew out of a <a href="https://github.com/AntonSatt/carbon_shift_website">team project</a> that won the AWS Hackathon 2025.</p>
+</footer>
+<noscript><p class="noscript">This page needs JavaScript. The same comparison is available from the <a href="https://github.com/AntonSatt/CarbonShift">command line</a>.</p></noscript>
+</body>
+</html>

@@ -130,9 +130,14 @@ def _embodied_carbon_g_per_month(spec: ResourceSpec) -> float:
     return monthly_embodied_kg * 1000.0  # convert kg to grams
 
 
+def _amount(spec: ResourceSpec) -> float:
+    """How many copies run, counted as copies that run the whole month."""
+    return spec.count * spec.hours_per_month / HOURS_PER_MONTH
+
+
 def _energy_kwh(spec: ResourceSpec) -> float:
     """Calculate monthly energy (kWh) for all copies of a resource, without PUE."""
-    return _energy_kwh_each(spec) * spec.count
+    return _energy_kwh_each(spec) * _amount(spec)
 
 
 def _energy_kwh_each(spec: ResourceSpec) -> float:
@@ -162,7 +167,7 @@ def calculate_carbon(spec: ResourceSpec, live_intensity: float | None = None) ->
 
     facility_energy_kwh = _energy_kwh(spec) * pue
     operational_carbon_g = facility_energy_kwh * grid_intensity
-    embodied_g = _embodied_carbon_g_per_month(spec) * spec.count
+    embodied_g = _embodied_carbon_g_per_month(spec) * _amount(spec)
     total_g = operational_carbon_g + embodied_g
 
     def total_at(utilization: float, embodied_factor: float) -> float:

@@ -1,0 +1,107 @@
+"""Web app: a map and a ranked list on top of the same engine as the command line.
+
+It stores nothing and calls no other service.
+"""
+
+from collections.abc import Awaitable, Callable
+from pathlib import Path
+from typing import Annotated
+
+from fastapi import FastAPI, HTTPException, Query, Request, Response
+from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel
+
+from carbonshift import __version__
+from carbonshift.core.compare import all_places, compare_places
+from carbonshift.core.data.grid_intensity import GRID_SOURCE, ZONE_INTENSITY
+from carbonshift.core.data.instance_match import HOURLY_PRICES, INSTANCE_TYPES
+from carbonshift.core.data.region_locations import REGION_LOCATIONS
+from carbonshift.core.models import Comparison, DataSource
+from carbonshift.core.servers import Server, to_resource
+from carbonshift.exceptions import CarbonShiftError
+
+STATIC = Path(__file__).parent / "static"
+SECURITY_HEADERS = {
+    "Content-Security-Policy": (
+        "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; "
+        "font-src 'self'; img-src 'self' data:; connect-src 'self'; "
+        "base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+    ),
+    "Referrer-Policy": "strict-origin-when-cross-origin",
+    "X-Content-Type-Options": "nosniff",
+}
+
+app = FastAPI(
+    title="CarbonShift", version=__version__, docs_url=None, redoc_url=None, openapi_url=None
+)
+
+
+class RegionOption(BaseModel):
+    region: str
+    name: str
+
+
+class ServerType(BaseModel):
+    name: str
+    vcpus: int
+    memory_gb: float
+
+
+class ProviderOptions(BaseModel):
+    regions: list[RegionOption]
+    server_types: list[ServerType]
+
+
+class Options(BaseModel):
+    providers: dict[str, ProviderOptions]
+    country_intensity: dict[str, float]
+    grid_data: DataSource
+
+
+@app.middleware("http")
+async def add_security_headers(
+    request: Request, call_next: Callable[[Request], Awaitable[Response]]
+) -> Response:
+    response = await call_next(request)
+    response.headers.update(SECURITY_HEADERS)
+    return response
+
+
+@app.get("/healthz")
+def health() -> dict[str, str]:
+    return {"status": "ok", "version": __version__}
+
+
+@app.get("/api/options")
+def options() -> Options:
+    """What can be chosen, and the electricity of each country for the map."""
+    return Options(
+        providers={
+            provider: ProviderOptions(
+                regions=[
+                    RegionOption(region=region, name=place["name"])
+                    for region, place in sorted(places.items(), key=lambda p: p[1]["name"])
+                ],
+                server_types=[
+                    ServerType(name=name, vcpus=spec.vcpus, memory_gb=spec.memory_gb)
+                    for name, spec in INSTANCE_TYPES[provider].items()
+                    if name in HOURLY_PRICES[provider] and not name.startswith("cache.")
+                ],
+            )
+            for provider, places in REGION_LOCATIONS.items()
+        },
+        country_intensity={z: v for z, v in ZONE_INTENSITY.items() if len(z) == 2},
+        grid_data=GRID_SOURCE,
+    )
+
+
+@app.get("/api/compare")
+def compare(server: Annotated[Server, Query()]) -> Comparison:
+    """The same servers in every other region."""
+    try:
+        return compare_places([to_resource(server)], all_places())
+    except CarbonShiftError as error:
+        raise HTTPException(status_code=400, detail=str(error)) from error
+
+
+app.mount("/", StaticFiles(directory=STATIC, html=True))

@@ -42,3 +42,6 @@ tfplan
 # OS
 .DS_Store
 Thumbs.db
+
+# Map tooling
+node_modules/

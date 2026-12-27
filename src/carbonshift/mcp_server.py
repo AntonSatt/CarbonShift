@@ -13,6 +13,7 @@ from pydantic import BaseModel, Field
 from carbonshift import __version__
 from carbonshift.core.compare import all_places, compare_places, country_of
 from carbonshift.core.data.instance_match import INSTANCE_TYPES
+from carbonshift.core.data.region_locations import REGION_LOCATIONS
 from carbonshift.core.data.region_zones import REGION_ZONES
 from carbonshift.core.models import CloudProvider, Comparison, ResourceSpec, ScanResult
 from carbonshift.core.scan import scan_resources
@@ -47,6 +48,7 @@ Plan = Annotated[
 
 class Region(BaseModel):
     region: str
+    name: str
     country: str
 
 
@@ -60,7 +62,11 @@ def list_options(provider: CloudProvider) -> Options:
     """List the regions and server types that can be used for a cloud provider."""
     return Options(
         regions=[
-            Region(region=region, country=country_of(provider, region))
+            Region(
+                region=region,
+                name=REGION_LOCATIONS[provider.value][region]["name"],
+                country=country_of(provider, region),
+            )
             for region in REGION_ZONES[provider.value]
         ],
         server_types=list(INSTANCE_TYPES[provider.value]),
