@@ -28,7 +28,8 @@ server = MCPServer(
         "Estimates emissions and cost of cloud servers and compares places to run them. "
         "The numbers are estimates: mention the range (low and high) and the grid data source. "
         "Say so when a saving is small. A missing cost means there is no comparable price, "
-        "never that it is free. Prices are approximate list prices."
+        "never that it is free. AWS and Azure prices are "
+        "list prices, Google prices are approximate: see server_prices."
     ),
 )
 

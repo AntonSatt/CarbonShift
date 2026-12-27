@@ -1,4 +1,4 @@
-import { byChoice, colour, dollars, isEU, kilos, rank } from "./logic.js";
+import { asText, byChoice, colour, dollars, isEU, kilometres, kilos, rank } from "./logic.js";
 
 const $ = (id) => document.getElementById(id);
 const CLOUDS = { aws: "AWS", azure: "Azure", gcp: "Google" };
@@ -19,9 +19,10 @@ const url = new URLSearchParams(location.search);
 const state = {
   view: byChoice(url.get("view"), Object.keys(map.views)),
   cloud: byChoice(url.get("compare"), CLOUD_CHOICES),
-  sort: byChoice(url.get("sort"), SORTS),
+  sort: byChoice(url.get("sort"), [...SORTS, "Distance"]),
   chosen: url.get("place"),
 };
+let ranking = []; // the places in the list, best first
 let result; // the latest answer from the engine
 let request; // the one in progress, so that an older answer never replaces a newer one
 
@@ -37,6 +38,20 @@ async function load(address, extra) {
 const key = (place) => `${place.provider}/${place.region}`;
 const carbon = (place) => place.total_carbon_kg_per_month;
 const cost = (place) => place.cost_usd_per_month;
+
+// Where every region is, and one point per city for the choice of users
+const locations = new Map();
+const cities = new Map();
+for (const [provider, { regions }] of Object.entries(options.providers)) {
+  for (const region of regions) {
+    locations.set(`${provider}/${region.region}`, region);
+    cities.set(region.name, region);
+  }
+}
+function distanceToUsers() {
+  const users = cities.get($("users").value);
+  return users && ((place) => kilometres(users, locations.get(key(place))));
+}
 
 function element(tag, attributes = {}, ...children) {
   const svg = ["svg", "path", "circle", "g", "text", "title"].includes(tag);
@@ -64,6 +79,7 @@ function fillProvider(region, type) {
 function setUpForm() {
   fillSelect($("provider"), Object.entries(CLOUDS), url.get("provider"));
   fillProvider(url.get("region"), url.get("type"));
+  fillSelect($("users"), [["", "Not specified"], ...[...cities.keys()].sort().map((c) => [c, c])], url.get("users"));
   for (const id of ["count", "cpu", "hours"]) if (url.has(id)) $(id).value = url.get(id);
   $("more-options").open = url.has("cpu") || url.has("hours");
   $("eu").checked = url.has("eu");
@@ -99,6 +115,7 @@ function saveToAddress() {
   for (const id of ["provider", "region", "type", "count"]) query.set(id, $(id).value);
   if ($("cpu").value) query.set("cpu", $("cpu").value);
   if ($("hours").value !== "730") query.set("hours", $("hours").value);
+  if ($("users").value) query.set("users", $("users").value);
   if ($("eu").checked) query.set("eu", "1");
   if (state.view !== "Europe") query.set("view", state.view);
   if (state.cloud !== "All") query.set("compare", state.cloud);
@@ -149,7 +166,11 @@ function draw() {
       (state.cloud === "All" || CLOUDS[p.provider] === state.cloud) &&
       (!$("eu").checked || isEU(p.country)),
   );
-  const { ranked, stay } = rank(today, candidates, state.sort);
+  const distance = distanceToUsers();
+  if (!distance && state.sort === "Distance") state.sort = SORTS[0];
+  choices("sort", distance ? [...SORTS, "Distance"] : SORTS);
+  const { ranked, stay } = rank(today, candidates, state.sort, distance);
+  ranking = ranked;
   const chosen = ranked.find((p) => key(p) === state.chosen);
   drawVerdict(today, chosen ?? ranked[0], chosen === undefined, stay);
   drawList(today, ranked, chosen ?? ranked[0]);
@@ -170,9 +191,18 @@ function drawVerdict(today, place, isAdvice, stay) {
   $("headline").textContent = !isAdvice ? place.name : stay ? `Stay in ${today.name}` : `Move to ${place.name}`;
   $("place").textContent = isAdvice && stay ? `Closest alternative: ${place.name}, ${where}` : where;
 
+  const distance = distanceToUsers();
+  if (distance) $("place").textContent += `, ${far(distance(place))} from ${$("users").value}`;
+
   const less = -place.saved_carbon_percent;
   change("carbon", -place.saved_carbon_kg, kilos, 0.05, `CO2e a month, ${Math.abs(Math.round(less))}% ${less > 0 ? "more" : "less"}`);
-  change("cost", -place.saved_cost_usd, dollars, 1, "a month");
+  if (place.saved_cost_usd === null) {
+    $("cost-change").textContent = dollars(cost(place));
+    $("cost-change").className = "";
+    $("cost-note").textContent = `a month. ${$("type").value} is not sold in ${today.name}.`;
+  } else {
+    change("cost", -place.saved_cost_usd, dollars, 1, "a month");
+  }
   $("comment").textContent =
     Math.abs(place.saved_carbon_kg) < SMALL_CARBON_KG
       ? "The carbon difference is small. Let cost and distance to your users decide."
@@ -186,10 +216,13 @@ function change(id, value, format, smallest, note) {
   $(`${id}-note`).textContent = note;
 }
 
+const far = (km) => `${Math.round(km).toLocaleString("en")} km`;
+
 function drawList(today, ranked, chosen) {
   $("found").textContent = `${ranked.length} places, ranked by`;
   const most = Math.max(...[today, ...ranked].map(carbon));
   const scroll = $("list").scrollTop;
+  const distance = distanceToUsers();
   $("list").replaceChildren(
     ...[today, ...ranked].map((p) => {
       const isToday = p === today;
@@ -201,7 +234,7 @@ function drawList(today, ranked, chosen) {
         element("b", {}, isToday ? `${p.name}, today` : p.name),
         element("b", { class: "number" }, kilos(carbon(p))),
         element("b", { class: "number" }, cost(p) === null ? "-" : dollars(cost(p))),
-        element("small", {}, `${CLOUDS[p.provider]} ${p.region}`),
+        element("small", {}, `${CLOUDS[p.provider]} ${p.region}${distance ? `, ${far(distance(p))}` : ""}`),
         element("small", { class: "number" }, `${p.grid_intensity_gco2_per_kwh} g/kWh`),
         element("small", { class: "number" }, difference),
         element("i", { style: `width:${Math.max(2, (carbon(p) / most) * 100)}%;background:${colour(p.grid_intensity_gco2_per_kwh)}` }),
@@ -301,22 +334,42 @@ function pin({ x, y, places }, today, chosen, px) {
 setUpForm();
 choices("view", Object.keys(map.views));
 choices("cloud", CLOUD_CHOICES);
-choices("sort", SORTS);
 $("ramp").style.background = `linear-gradient(90deg, ${[0, 120, 260, 420, 700].map((g) => `${colour(g)} ${g / 7}%`)})`;
 const grid = options.grid_data;
 $("sources").append(
   "Grid: ", element("a", { href: grid.url }, `${grid.name}, ${grid.year}`),
-  " (", element("a", { href: "https://opendatacommons.org/licenses/odbl/1-0/" }, "ODbL"), "). Prices are approximate list prices for Linux servers on demand.",
+  " (", element("a", { href: "https://opendatacommons.org/licenses/odbl/1-0/" }, "ODbL"), "). Prices: Linux servers on demand, without tax. ",
+  ...Object.values(options.server_prices).flatMap((source, i) => [
+    i ? ", " : "", element("a", { href: source.url }, source.name), source.retrieved ? ` ${source.retrieved}` : "",
+  ]),
+  ".",
 );
 $("show-all").addEventListener("click", () => {
   $("show-all").textContent = $("list").classList.toggle("all") ? "Show fewer" : "Show all places";
 });
-$("copy").addEventListener("click", async () => {
-  await navigator.clipboard.writeText(location.href).then(
-    () => ($("copy").textContent = "Link copied"),
-    () => ($("copy").textContent = "Copy the address from the address bar"),
-  );
-  setTimeout(() => ($("copy").textContent = "Copy link to this comparison"), 2500);
-});
+function copyButton(id, text) {
+  const label = $(id).textContent;
+  $(id).addEventListener("click", async () => {
+    await navigator.clipboard.writeText(text()).then(
+      () => ($(id).textContent = "Copied"),
+      () => ($(id).textContent = "Copying was blocked"),
+    );
+    setTimeout(() => ($(id).textContent = label), 2500);
+  });
+}
+copyButton("copy", () => location.href);
+copyButton("copy-ai", () =>
+  asText({
+    workload:
+      `${$("count").value} x ${$("type").value} on ${CLOUDS[$("provider").value]}, ${$("hours").value || 730} hours a month, ` +
+      `CPU load ${$("cpu").value ? `${$("cpu").value}%` : "unknown"}. Ranked by: ${state.sort.toLowerCase()}`,
+    today: result.current,
+    places: ranking,
+    users: $("users").value,
+    distance: distanceToUsers(),
+    sources: $("sources").textContent.trim().replace(/\.$/, ""),
+    link: location.href,
+  }),
+);
 new ResizeObserver(() => result && draw()).observe($("map"));
 calculate();

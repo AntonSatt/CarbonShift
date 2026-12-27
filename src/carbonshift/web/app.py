@@ -14,9 +14,10 @@ from pydantic import BaseModel
 from carbonshift import __version__
 from carbonshift.core.compare import all_places, compare_places
 from carbonshift.core.data.grid_intensity import GRID_SOURCE, ZONE_INTENSITY
-from carbonshift.core.data.instance_match import HOURLY_PRICES, INSTANCE_TYPES
+from carbonshift.core.data.instance_match import INSTANCE_TYPES
 from carbonshift.core.data.region_locations import REGION_LOCATIONS
-from carbonshift.core.models import Comparison, DataSource
+from carbonshift.core.data.server_prices import PRICE_SOURCES, hourly_price
+from carbonshift.core.models import Comparison, DataSource, PriceSource
 from carbonshift.core.servers import Server, to_resource
 from carbonshift.exceptions import CarbonShiftError
 
@@ -39,6 +40,8 @@ app = FastAPI(
 class RegionOption(BaseModel):
     region: str
     name: str
+    lat: float
+    lon: float
 
 
 class ServerType(BaseModel):
@@ -56,6 +59,7 @@ class Options(BaseModel):
     providers: dict[str, ProviderOptions]
     country_intensity: dict[str, float]
     grid_data: DataSource
+    server_prices: dict[str, PriceSource]
 
 
 @app.middleware("http")
@@ -79,19 +83,20 @@ def options() -> Options:
         providers={
             provider: ProviderOptions(
                 regions=[
-                    RegionOption(region=region, name=place["name"])
+                    RegionOption(region=region, **place)
                     for region, place in sorted(places.items(), key=lambda p: p[1]["name"])
                 ],
                 server_types=[
                     ServerType(name=name, vcpus=spec.vcpus, memory_gb=spec.memory_gb)
                     for name, spec in INSTANCE_TYPES[provider].items()
-                    if name in HOURLY_PRICES[provider] and not name.startswith("cache.")
+                    if any(hourly_price(provider, name, region) for region in places)
                 ],
             )
             for provider, places in REGION_LOCATIONS.items()
         },
         country_intensity={z: v for z, v in ZONE_INTENSITY.items() if len(z) == 2},
         grid_data=GRID_SOURCE,
+        server_prices=PRICE_SOURCES,
     )
 
 

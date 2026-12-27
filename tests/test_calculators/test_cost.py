@@ -23,7 +23,7 @@ class TestComputeCost:
         cost = estimate_cost(spec)
         assert cost.monthly_usd > 100  # m5.xlarge ~$140/mo
         assert cost.monthly_usd < 200
-        assert cost.source == "static"
+        assert cost.source == "list"
 
     def test_regional_multiplier(self):
         spec_east = ResourceSpec(
@@ -71,6 +71,18 @@ class TestComputeCost:
         # 4 nodes * ~$70/mo = ~$280
         assert cost.monthly_usd > 250
         assert cost.monthly_usd < 350
+
+    def test_server_not_sold_in_the_region_has_no_cost(self):
+        spec = ResourceSpec(
+            name="gpu",
+            resource_type=ResourceType.COMPUTE,
+            provider=CloudProvider.AWS,
+            region="eu-north-1",
+            instance_type="t2.micro",
+            vcpus=1,
+            memory_gb=1.0,
+        )
+        assert estimate_cost(spec).monthly_usd == 0
 
 
 class TestStorageCost:

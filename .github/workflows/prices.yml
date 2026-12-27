@@ -1,0 +1,51 @@
+name: Update prices
+
+# Fetches public list prices and opens a pull request when they have changed.
+# A pull request made here does not start the Test workflow, so the tests run below.
+
+on:
+  schedule:
+    - cron: "17 4 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: prices
+
+jobs:
+  update:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      BRANCH: prices
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - run: pip install -e ".[dev]"
+      - run: python scripts/update_prices.py 2>/dev/null | tee summary.txt
+        shell: bash
+      - name: See if any price has changed
+        id: diff
+        run: |
+          # The date changes every time, a price only sometimes
+          if git diff --unified=0 src/carbonshift/core/data/prices | grep -E '^[+-] ' | grep -vq retrieved; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.diff.outputs.changed == 'true'
+        run: pytest -q
+      - name: Open or update the pull request
+        if: steps.diff.outputs.changed == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -C "$BRANCH"
+          git commit -m "Uppdatera serverpriserna" src/carbonshift/core/data/prices
+          git push --force origin "$BRANCH"
+          gh pr view "$BRANCH" --json state -q .state | grep -qx OPEN ||
+            gh pr create --head "$BRANCH" --title "Uppdatera serverpriserna" --body-file summary.txt

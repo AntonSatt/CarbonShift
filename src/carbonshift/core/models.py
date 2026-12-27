@@ -68,6 +68,15 @@ class DataSource(BaseModel):
     retrieved: str
 
 
+class PriceSource(BaseModel):
+    """Where the server prices of a provider come from."""
+
+    name: str
+    url: str
+    retrieved: str | None = None
+    approximate: bool = False
+
+
 class CarbonEstimate(BaseModel):
     """Carbon emission estimate for a single resource."""
 
@@ -103,7 +112,7 @@ class CostEstimate(BaseModel):
 
     resource_name: str
     monthly_usd: float = 0.0
-    source: str = "static"  # "static", "live", or "unsupported"
+    source: str = "static"  # "list" for a real list price, "static" or "unsupported"
 
 
 class ScanResult(BaseModel):
@@ -147,6 +156,7 @@ class Comparison(BaseModel):
     current: PlaceEstimate
     places: list[PlaceEstimate]
     grid_data: DataSource
+    server_prices: dict[str, PriceSource]
 
 
 class DiffStatus(StrEnum):

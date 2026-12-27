@@ -12,7 +12,7 @@ CarbonShift scans your Terraform plans and live cloud accounts to estimate carbo
 - **For AI assistants**: an MCP server with the same engine
 - **CI/CD**: JSON and Markdown output, exit codes for budgets, Docker
 - **Live data** — real-time grid carbon intensity via Electricity Maps API
-- **Live pricing** — current cloud pricing from AWS, Azure, and GCP APIs
+- **Real list prices** for AWS and Azure servers in every region, updated weekly
 - **AI insights** — AI-powered sustainability recommendations via Claude or OpenAI
 - **Cloud account scanning** — analyze running infrastructure without Terraform
 - **Cross-cloud comparison** — "your workload on AWS emits X, on GCP it would emit Y"
@@ -119,11 +119,6 @@ carbonshift scan --terraform plan.json --insights
 export ELECTRICITY_MAPS_API_KEY=your-key
 carbonshift scan --terraform plan.json --live
 
-# Live cloud pricing
-carbonshift scan --terraform plan.json --live-pricing
-
-# Both
-carbonshift scan --terraform plan.json --live --live-pricing
 ```
 
 ## Supported Resources
@@ -206,8 +201,6 @@ carbonshift scan --terraform plan.json --format markdown
 | Variable                     | Purpose                                    |
 |-----------------------------|--------------------------------------------|
 | `ELECTRICITY_MAPS_API_KEY`  | Real-time grid carbon intensity data       |
-| `AWS_PRICING_REGION`        | AWS pricing API region (default: us-east-1)|
-| `GCP_BILLING_API_KEY`       | GCP Cloud Billing API key                  |
 | `ANTHROPIC_API_KEY`         | AI insights via Claude                     |
 | `OPENAI_API_KEY`            | AI insights via OpenAI (fallback)          |
 | `AWS_PROFILE` / `AWS_*`    | AWS account scanning credentials           |

@@ -1,11 +1,11 @@
 """Compare what the same resources would emit and cost in other places."""
 
-from carbonshift.core.clients.pricing import PricingClient
 from carbonshift.core.data.grid_intensity import GRID_INTENSITY, GRID_SOURCE
-from carbonshift.core.data.instance_match import HOURLY_PRICES, INSTANCE_TYPES, find_equivalent
+from carbonshift.core.data.instance_match import INSTANCE_TYPES, find_equivalent
 from carbonshift.core.data.region_locations import REGION_LOCATIONS
 from carbonshift.core.data.region_mapping import get_equivalent_region
 from carbonshift.core.data.region_zones import REGION_ZONES
+from carbonshift.core.data.server_prices import PRICE_SOURCES, hourly_price
 from carbonshift.core.models import (
     CloudProvider,
     Comparison,
@@ -51,7 +51,6 @@ def compare_places(
     resources: list[ResourceSpec],
     places: list[Place],
     current: Place | None = None,
-    pricing_client: PricingClient | None = None,
 ) -> Comparison:
     """Estimate the resources in each place, lowest emissions first.
 
@@ -63,9 +62,9 @@ def compare_places(
     if current[1] not in GRID_INTENSITY[current[0].value]:
         raise RegionNotFoundError(f"Unknown {current[0].value} region '{current[1]}'")
 
-    here = _estimate_at(resources, resources, current, pricing_client)
+    here = _estimate_at(resources, resources, current)
     others = [
-        _estimate_at(resources, [_move(r, *p) for r in resources], p, pricing_client)
+        _estimate_at(resources, [_move(r, *p) for r in resources], p)
         for p in places
         if p != current
     ]
@@ -80,17 +79,18 @@ def compare_places(
             place.saved_cost_usd = round(here.cost_usd_per_month - place.cost_usd_per_month, 2)
 
     others.sort(key=lambda p: p.total_carbon_kg_per_month)
-    return Comparison(current=here, places=others, grid_data=GRID_SOURCE)
+    return Comparison(
+        current=here, places=others, grid_data=GRID_SOURCE, server_prices=PRICE_SOURCES
+    )
 
 
 def _estimate_at(
     resources: list[ResourceSpec],
     moved: list[ResourceSpec],
     place: Place,
-    pricing_client: PricingClient | None,
 ) -> PlaceEstimate:
     provider, region = place
-    result = scan_resources(moved, pricing_client=pricing_client)
+    result = scan_resources(moved)
     unpriced = [
         spec.name
         for spec, target in zip(resources, moved, strict=True)
@@ -119,7 +119,7 @@ def _move(spec: ResourceSpec, provider: CloudProvider, region: str) -> ResourceS
     changes: dict[str, object] = {"provider": provider, "region": region}
     if spec.instance_type:
         source = INSTANCE_TYPES[spec.provider.value].get(spec.instance_type)
-        match = find_equivalent(spec.provider.value, spec.instance_type, provider.value)
+        match = find_equivalent(spec.provider.value, spec.instance_type, provider.value, region)
         changes["instance_type"] = match
         if source and match:
             # A node group is one resource with the resources of all its nodes
@@ -142,5 +142,6 @@ def _has_real_price(spec: ResourceSpec, moved: ResourceSpec) -> bool:
     networking are priced too differently to translate.
     """
     if moved.resource_type == ResourceType.COMPUTE and moved.instance_type:
-        return moved.instance_type in HOURLY_PRICES[moved.provider.value]
+        price = hourly_price(moved.provider.value, moved.instance_type, moved.region)
+        return price is not None
     return moved.provider == spec.provider

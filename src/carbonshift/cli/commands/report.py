@@ -37,13 +37,6 @@ def report(
             help="Output format: table, json, or markdown.",
         ),
     ] = "table",
-    live_pricing: Annotated[
-        bool,
-        typer.Option(
-            "--live-pricing",
-            help="Use live cloud pricing APIs for current prices.",
-        ),
-    ] = False,
     insights: Annotated[
         bool,
         typer.Option(
@@ -63,16 +56,7 @@ def report(
         console.print("[yellow]No supported resources found.[/yellow]")
         raise typer.Exit(code=0)
 
-    # Set up live pricing client if requested
-    pricing_client = None
-    if live_pricing:
-        from carbonshift.core.clients.pricing import PricingClient
-
-        pricing_client = PricingClient()
-
-    result = scan_resources(
-        resources, str(terraform), pricing_client=pricing_client, on_skip=warn_skipped
-    )
+    result = scan_resources(resources, str(terraform), on_skip=warn_skipped)
 
     # Output the main table/report
     if format == "json":

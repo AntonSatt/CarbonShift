@@ -51,13 +51,6 @@ def scan(
             help="Use Electricity Maps API for real-time carbon intensity (requires API key).",
         ),
     ] = False,
-    live_pricing: Annotated[
-        bool,
-        typer.Option(
-            "--live-pricing",
-            help="Use live cloud pricing APIs for current prices.",
-        ),
-    ] = False,
     insights: Annotated[
         bool,
         typer.Option(
@@ -143,13 +136,6 @@ def scan(
         console.print("[yellow]No supported resources found.[/yellow]")
         raise typer.Exit(code=0)
 
-    # Set up live pricing client if requested
-    pricing_client = None
-    if live_pricing:
-        from carbonshift.core.clients.pricing import PricingClient
-
-        pricing_client = PricingClient()
-
     # Set up live intensity client if requested
     em_client = None
     if live:
@@ -165,7 +151,6 @@ def scan(
     result = scan_resources(
         resources,
         source_label,
-        pricing_client=pricing_client,
         intensity_client=em_client,
         on_skip=warn_skipped,
     )

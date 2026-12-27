@@ -1,14 +1,12 @@
 """Cost estimation for cloud resources.
 
-Uses static pricing data as a baseline. Live pricing APIs
-will override these when available.
+Servers have real list prices. Other resources use approximate prices from pricing.py.
 """
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
-
 from carbonshift.core.data.coefficients import HOURS_PER_MONTH
+from carbonshift.core.data.instance_match import INSTANCE_TYPES
 from carbonshift.core.data.pricing import (
     AWS_CLOUDFRONT_PER_GB,
     AWS_DATA_TRANSFER_PER_GB,
@@ -54,6 +52,7 @@ from carbonshift.core.data.pricing import (
     GCP_SPANNER_NODE_HOUR,
     GCP_STORAGE_PRICING,
 )
+from carbonshift.core.data.server_prices import PRICE_SOURCES, hourly_price
 from carbonshift.core.models import (
     CloudProvider,
     CostEstimate,
@@ -61,62 +60,46 @@ from carbonshift.core.models import (
     ResourceType,
 )
 
-if TYPE_CHECKING:
-    from carbonshift.core.clients.pricing import PricingClient
 
-
-def estimate_cost(
-    spec: ResourceSpec,
-    pricing_client: PricingClient | None = None,
-) -> CostEstimate:
+def estimate_cost(spec: ResourceSpec) -> CostEstimate:
     """Estimate monthly cost for a resource.
 
-    When a ``pricing_client`` is provided, live pricing is attempted first.
-    Falls back to static pricing on failure or when no client is given.
+    Servers use the list price of their region. Everything else is approximate.
     """
-    # Try live pricing first
-    if pricing_client is not None and spec.instance_type:
-        live = _try_live_pricing(spec, pricing_client)
-        if live is not None:
-            return live
-
-    if spec.provider == CloudProvider.AWS:
-        monthly_usd = _estimate_aws_cost(spec)
+    server = _server_cost(spec)
+    if server is not None:
+        approximate = PRICE_SOURCES[spec.provider.value].approximate
+        monthly_usd, source = server, "static" if approximate else "list"
+    elif spec.provider == CloudProvider.AWS:
+        monthly_usd, source = _estimate_aws_cost(spec), "static"
     elif spec.provider == CloudProvider.GCP:
-        monthly_usd = _estimate_gcp_cost(spec)
+        monthly_usd, source = _estimate_gcp_cost(spec), "static"
     elif spec.provider == CloudProvider.AZURE:
-        monthly_usd = _estimate_azure_cost(spec)
+        monthly_usd, source = _estimate_azure_cost(spec), "static"
     else:
-        return CostEstimate(resource_name=spec.name, monthly_usd=0.0, source="unsupported")
+        monthly_usd, source = 0.0, "unsupported"
 
     return CostEstimate(
         resource_name=spec.name,
         monthly_usd=round(monthly_usd * spec.count * spec.hours_per_month / HOURS_PER_MONTH, 2),
-        source="static",
+        source=source,
     )
 
 
-def _try_live_pricing(
-    spec: ResourceSpec,
-    pricing_client: PricingClient,
-) -> CostEstimate | None:
-    """Attempt live pricing lookup. Returns None on failure."""
-    try:
-        result = pricing_client.get_compute_hourly(
-            spec.provider.value,
-            spec.region,
-            spec.instance_type,  # type: ignore[arg-type]
-        )
-        if result.source == "live" and result.hourly_usd > 0:
-            monthly_usd = result.hourly_usd * spec.hours_per_month * spec.count
-            return CostEstimate(
-                resource_name=spec.name,
-                monthly_usd=round(monthly_usd, 2),
-                source="live",
-            )
-    except Exception:
-        pass
-    return None
+def _server_cost(spec: ResourceSpec) -> float | None:
+    """Monthly list price of a server or a group of equal servers.
+
+    None for other resources. Zero, meaning no known cost, when the type is not sold in
+    the region: a guess would look like a price.
+    """
+    if spec.resource_type != ResourceType.COMPUTE or not spec.instance_type:
+        return None
+    hourly = hourly_price(spec.provider.value, spec.instance_type, spec.region)
+    if hourly is None:
+        return 0.0
+    each = INSTANCE_TYPES[spec.provider.value].get(spec.instance_type)
+    servers = max(spec.vcpus // each.vcpus, 1) if each and each.vcpus else 1
+    return hourly * servers * HOURS_PER_MONTH
 
 
 # ===========================================================================
@@ -149,19 +132,7 @@ def _aws_compute_cost(spec: ResourceSpec, multiplier: float) -> float:
         mem_cost = spec.memory_gb * AWS_FARGATE_GB_HOUR * HOURS_PER_MONTH
         return (vcpu_cost + mem_cost) * multiplier
 
-    # EC2 or EKS nodes — use instance type pricing
-    if spec.instance_type and spec.instance_type in AWS_ONDEMAND_HOURLY:
-        hourly = AWS_ONDEMAND_HOURLY[spec.instance_type]
-        # EKS node groups: multiply by node count (vcpus / per-node vcpus)
-        if spec.terraform_type == "aws_eks_node_group":
-            from carbonshift.core.data.instance_types import AWS_INSTANCE_TYPES
-
-            node_spec = AWS_INSTANCE_TYPES.get(spec.instance_type)
-            node_count = spec.vcpus // node_spec.vcpus if node_spec and node_spec.vcpus else 1
-            return hourly * HOURS_PER_MONTH * node_count * multiplier
-        return hourly * HOURS_PER_MONTH * multiplier
-
-    # Fallback: rough estimate from vCPU count
+    # Rough estimate from vCPU count
     return spec.vcpus * 0.05 * HOURS_PER_MONTH * multiplier
 
 
@@ -278,17 +249,6 @@ def _gcp_compute_cost(spec: ResourceSpec, multiplier: float) -> float:
         mem_cost = spec.memory_gb * GCP_CLOUD_RUN_GB_SECOND * seconds_per_month
         return (vcpu_cost + mem_cost) * multiplier
 
-    # Compute Engine or GKE nodes
-    if spec.instance_type and spec.instance_type in GCP_ONDEMAND_HOURLY:
-        hourly = GCP_ONDEMAND_HOURLY[spec.instance_type]
-        if spec.terraform_type == "google_container_node_pool":
-            from carbonshift.core.data.instance_types import GCP_INSTANCE_TYPES
-
-            node_spec = GCP_INSTANCE_TYPES.get(spec.instance_type)
-            node_count = spec.vcpus // node_spec.vcpus if node_spec and node_spec.vcpus else 1
-            return hourly * HOURS_PER_MONTH * node_count * multiplier
-        return hourly * HOURS_PER_MONTH * multiplier
-
     return spec.vcpus * 0.05 * HOURS_PER_MONTH * multiplier
 
 
@@ -387,17 +347,6 @@ def _azure_compute_cost(spec: ResourceSpec, multiplier: float) -> float:
         vcpu_cost = spec.vcpus * AZURE_CONTAINER_VCPU_SECOND * seconds_per_month
         mem_cost = spec.memory_gb * AZURE_CONTAINER_GB_SECOND * seconds_per_month
         return (vcpu_cost + mem_cost) * multiplier
-
-    # VMs or AKS nodes
-    if spec.instance_type and spec.instance_type in AZURE_ONDEMAND_HOURLY:
-        hourly = AZURE_ONDEMAND_HOURLY[spec.instance_type]
-        if spec.terraform_type == "azurerm_kubernetes_cluster":
-            from carbonshift.core.data.instance_types import AZURE_INSTANCE_TYPES
-
-            node_spec = AZURE_INSTANCE_TYPES.get(spec.instance_type)
-            node_count = spec.vcpus // node_spec.vcpus if node_spec and node_spec.vcpus else 1
-            return hourly * HOURS_PER_MONTH * node_count * multiplier
-        return hourly * HOURS_PER_MONTH * multiplier
 
     return spec.vcpus * 0.05 * HOURS_PER_MONTH * multiplier
 
