@@ -169,10 +169,10 @@ def _aws_database_cost(spec: ResourceSpec, multiplier: float) -> float:
 
     # RDS costs roughly 1.4 times the same server in EC2
     server = (spec.instance_type or "").removeprefix("db.")
-    hourly = hourly_price("aws", server, spec.region)
-    if hourly is not None:
+    server_hourly = hourly_price("aws", server, spec.region)
+    if server_hourly is not None:
         storage_cost = spec.storage_gb * AWS_STORAGE_PRICING.get("gp2", 0.10) * multiplier
-        return hourly * 1.4 * HOURS_PER_MONTH + storage_cost
+        return server_hourly * 1.4 * HOURS_PER_MONTH + storage_cost
 
     return 0.0
 
