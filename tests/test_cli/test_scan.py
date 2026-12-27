@@ -1,11 +1,13 @@
 """Integration tests for the scan CLI command."""
 
 import json
+import tomllib
 from pathlib import Path
 
 import pytest
 from typer.testing import CliRunner
 
+from carbonshift import __version__
 from carbonshift.cli.app import app
 from carbonshift.core.clients.electricity_maps import (
     CarbonIntensityResult,
@@ -76,3 +78,10 @@ class TestScanCommand:
             assert after["operational_carbon_g_per_month"] == pytest.approx(
                 after["operational_kwh_per_month"] * 100.0, abs=0.02
             )
+
+
+def test_the_version_is_the_same_everywhere():
+    root = Path(__file__).parents[2]
+    version = tomllib.loads((root / "pyproject.toml").read_text())["project"]["version"]
+    assert __version__ == version
+    assert f"@v{version}" in (root / "README.md").read_text()
