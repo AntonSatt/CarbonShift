@@ -1,11 +1,11 @@
 """Domain models for CarbonShift."""
 
-from enum import Enum
+from enum import StrEnum
 
 from pydantic import BaseModel, Field
 
 
-class ResourceType(str, Enum):
+class ResourceType(StrEnum):
     COMPUTE = "compute"
     STORAGE = "storage"
     DATABASE = "database"
@@ -13,12 +13,12 @@ class ResourceType(str, Enum):
     NETWORKING = "networking"
 
 
-class StorageType(str, Enum):
+class StorageType(StrEnum):
     HDD = "hdd"
     SSD = "ssd"
 
 
-class CloudProvider(str, Enum):
+class CloudProvider(StrEnum):
     AWS = "aws"
     GCP = "gcp"
     AZURE = "azure"
@@ -147,7 +147,7 @@ class Comparison(BaseModel):
     grid_data: DataSource
 
 
-class DiffStatus(str, Enum):
+class DiffStatus(StrEnum):
     ADDED = "added"
     REMOVED = "removed"
     CHANGED = "changed"
