@@ -28,8 +28,14 @@ jobs:
         with:
           python-version: "3.13"
       - run: pip install -e ".[dev]"
-      - run: python scripts/update_prices.py | tee summary.txt
+      - name: Fetch prices, with new tries since five services must all answer
         shell: bash
+        run: |
+          for wait in 60 120 0; do
+            python scripts/update_prices.py | tee summary.txt && exit
+            sleep "$wait"
+          done
+          exit 1
       - name: See if any price has changed
         id: diff
         run: |
