@@ -3,8 +3,8 @@
 ## Development Setup
 
 ```bash
-git clone https://github.com/carbonshift/carbonshift.git
-cd carbonshift
+git clone https://github.com/AntonSatt/CarbonShift.git
+cd CarbonShift
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -e ".[dev]"
@@ -17,6 +17,7 @@ pytest --cov=carbonshift
 ruff check src/ tests/
 ruff format --check src/ tests/
 mypy src/
+node --test tests/test_web/logic.test.js
 ```
 
 ## Project Structure
@@ -25,17 +26,22 @@ mypy src/
 src/carbonshift/
 ├── cli/                  # Typer CLI commands
 │   ├── app.py            # App entry point, command registration
-│   └── commands/         # One file per command (scan, compare, report, diff, crosscloud, insights)
+│   └── commands/         # One file per command (scan, compare, report, mcp and more)
 ├── core/
 │   ├── models.py         # Pydantic models (ResourceSpec, CarbonEstimate, ScanResult, etc.)
+│   ├── scan.py           # The one way from resources to a result
+│   ├── compare.py        # The one way to compare places
+│   ├── servers.py        # Servers described without Terraform
 │   ├── calculators/      # Carbon, cost, diff, equivalency calculators
-│   ├── clients/          # External API clients (Electricity Maps, pricing, LLM)
-│   ├── data/             # Static data (coefficients, pricing, grid intensity, instance types)
+│   ├── clients/          # External API clients (Electricity Maps, LLM)
+│   ├── data/             # Data with sources: grid, prices, regions, server types
 │   ├── providers/        # Cloud provider implementations (AWS, Azure, GCP)
 │   └── insights.py       # AI insight context preparation and prompts
 ├── formatters/           # Output formatters (table, JSON, markdown, insights)
 ├── parsers/              # Terraform parser
 ├── scanners/             # Live cloud account scanners (AWS, Azure, GCP)
+├── web/                  # The web app
+├── mcp_server.py         # MCP server for AI assistants
 └── exceptions.py         # Custom exceptions
 ```
 
@@ -62,22 +68,12 @@ src/carbonshift/
 
 ## How to Add a New Cloud Provider
 
-1. **Create the provider** in `src/carbonshift/core/providers/<cloud>.py`:
-   - Subclass `CloudProviderBase` from `providers/base.py`
-   - Implement `get_regions()`, `get_carbon_intensity()`, `get_instance_spec()`, `map_terraform_resource()`
-   - Create mapper functions for each Terraform resource type
-   - Register mappers in `_TF_RESOURCE_MAPPERS` dict
-
-2. **Add static data** in `src/carbonshift/core/data/`:
-   - Grid intensity data in `grid_intensity.py`
-   - Instance type specs in `instance_types.py`
-   - Pricing data in `pricing.py`
-
-3. **Register the provider** in `src/carbonshift/parsers/terraform.py`
-
-4. **Add cost estimation** in `src/carbonshift/core/calculators/cost.py`
-
-5. **Add tests** in `tests/test_providers/test_<cloud>.py`
+1. Add it to `CloudProvider` in `core/models.py`.
+2. In `core/data/`: regions with grid zone and owner in `region_zones.py`, name and position in `region_locations.json`, PUE in `pue.py` and power use in `coefficients.py`. Name the source of every number.
+3. Fetch prices, and server types if the price list has them, in `scripts/update_prices.py`, and run it.
+4. Redraw the map, see `scripts/map/make.js`.
+5. Add its name and defaults at the top of `web/static/app.js`.
+6. To read its Terraform resources, add a class in `core/providers/` and register it in `core/providers/__init__.py`. Attributes it reads go in `PLAN_FIELDS`.
 
 ## How to Add a New Resource Type
 

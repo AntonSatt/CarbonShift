@@ -1,4 +1,4 @@
-import { asText, byChoice, colour, dollars, isEU, kilometres, kilos, rank } from "./logic.js";
+import { asText, byChoice, carbon, colour, cost, dollars, isEU, kilometres, kilos, rank } from "./logic.js";
 import { strip } from "./plan.js";
 
 const $ = (id) => document.getElementById(id);
@@ -43,8 +43,6 @@ async function load(address, extra) {
 }
 
 const key = (place) => `${place.provider}/${place.region}`;
-const carbon = (place) => place.total_carbon_kg_per_month;
-const cost = (place) => place.cost_usd_per_month;
 
 // Where every region is, and one point per city for the choice of users
 const locations = new Map();
@@ -157,20 +155,34 @@ async function openPlan(file) {
   calculate();
 }
 
-function planRequest(signal) {
+async function comparePlan(signal) {
   const headers = { "Content-Type": "application/json" };
-  return load("api/compare-plan", { method: "POST", headers, body: JSON.stringify(plan.plan), signal }).then((answer) => {
-    const skipped = plan.addresses.length - answer.resource_count;
-    $("plan-status").textContent =
-      `${plan.name}: ${answer.resource_count} resources` + (skipped > 0 ? `, ${skipped} without own emissions or not supported` : "");
-    return answer.comparison;
-  });
+  const body = JSON.stringify(plan.plan);
+  const { resource_count: used, comparison } = await load("api/compare-plan", { method: "POST", headers, body, signal });
+  const skipped = plan.count - used;
+  $("plan-status").textContent =
+    `${plan.name}: ${used} resources` + (skipped > 0 ? `, ${skipped} without own emissions or not supported` : "");
+  return comparison;
 }
 
 // ---------- Calculation ----------
 
 async function calculate() {
   if (!usesPlan() && !$("workload").checkValidity()) return;
+  request?.abort();
+  request = new AbortController();
+  try {
+    result = await (usesPlan() ? comparePlan : compareServers)(request.signal);
+  } catch (error) {
+    if (error.name === "AbortError") return;
+    $("headline").textContent = "That could not be calculated";
+    $("place").textContent = error.message;
+    return;
+  }
+  draw();
+}
+
+function compareServers(signal) {
   const query = new URLSearchParams({
     provider: $("provider").value,
     region: $("region").value,
@@ -179,19 +191,7 @@ async function calculate() {
     hours_per_month: $("hours").value || 730,
   });
   if ($("cpu").value) query.set("cpu_utilization_percent", $("cpu").value);
-
-  request?.abort();
-  request = new AbortController();
-  try {
-    const { signal } = request;
-    result = await (usesPlan() ? planRequest(signal) : load(`api/compare?${query}`, { signal }));
-  } catch (error) {
-    if (error.name === "AbortError") return;
-    $("headline").textContent = "That could not be calculated";
-    $("place").textContent = error.message;
-    return;
-  }
-  draw();
+  return load(`api/compare?${query}`, { signal });
 }
 
 function choose(place) {
@@ -219,9 +219,10 @@ function draw() {
   const { ranked, stay } = rank(today, candidates, state.sort, distance);
   ranking = ranked;
   const chosen = ranked.find((p) => key(p) === state.chosen);
-  drawVerdict(today, chosen ?? ranked[0], chosen === undefined, stay);
-  drawList(today, ranked, chosen ?? ranked[0]);
-  drawMap(today, ranked, chosen ?? ranked[0]);
+  const shown = chosen ?? ranked[0];
+  drawVerdict(today, shown, !chosen, stay);
+  drawList(today, ranked, shown);
+  drawMap(today, ranked, shown);
 }
 
 // ---------- Answer ----------
@@ -252,10 +253,12 @@ function drawVerdict(today, place, isAdvice, stay) {
   } else {
     change("cost", -place.saved_cost_usd, dollars, 1, "a month");
   }
-  $("comment").textContent = (usesPlan() ? "Buckets, functions and traffic count with typical amounts. " : "") + (
+  const range = `${kilos(place.low_carbon_kg_per_month)} to ${kilos(place.high_carbon_kg_per_month)}`;
+  $("comment").textContent =
     Math.abs(place.saved_carbon_kg) < SMALL_CARBON_KG
       ? "The carbon difference is small. Let cost and distance to your users decide."
-      : `Emits ${kilos(carbon(place))} a month (${kilos(place.low_carbon_kg_per_month)} to ${kilos(place.high_carbon_kg_per_month)}), ${kilos(carbon(today))} today.`);
+      : `Emits ${kilos(carbon(place))} a month (${range}), ${kilos(carbon(today))} today.`;
+  if (usesPlan()) $("comment").textContent += " Buckets, functions and traffic count with typical amounts.";
 }
 
 function change(id, value, format, smallest, note) {

@@ -85,8 +85,8 @@ test("only allowed fields leave the browser", () => {
     },
     configuration: { provider_config: { aws: { expressions: { region: { references: ["var.region"] }, access_key: { constant_value: "AKIA" } } } } },
   };
-  const { plan, addresses } = strip(JSON.stringify(file), FIELDS);
-  assert.deepEqual(addresses, ["aws_instance.payroll"]);
+  const { plan, count } = strip(JSON.stringify(file), FIELDS);
+  assert.equal(count, 1);
   assert.doesNotMatch(JSON.stringify(plan), /hunter2|payroll|123456789012|AKIA|key/);
   assert.deepEqual(plan.planned_values.root_module.resources[0].values, { instance_type: "m5.large", root_block_device: [{ volume_size: 50 }] });
   assert.equal(plan.configuration.provider_config.aws.expressions.region.constant_value, "eu-north-1");
@@ -94,8 +94,8 @@ test("only allowed fields leave the browser", () => {
 
 test("a state file works too, without its secrets", () => {
   const state = { version: 4, outputs: { password: { value: "hunter2" } }, resources: [{ mode: "managed", type: "aws_instance", name: "payroll", instances: [{ attributes: SECRET }] }, { mode: "data", type: "aws_ami", name: "x", instances: [{}] }] };
-  const { plan, addresses } = strip(JSON.stringify(state), FIELDS);
-  assert.deepEqual(addresses, ["aws_instance.payroll"]);
+  const { plan, count } = strip(JSON.stringify(state), FIELDS);
+  assert.equal(count, 1);
   assert.doesNotMatch(JSON.stringify(plan), /hunter2|payroll/);
 });
 

@@ -24,16 +24,17 @@ export function colour(intensity) {
   return `rgb(${from.map((v, i) => Math.round(v + (to[i] - v) * share)).join(" ")})`;
 }
 
-const carbon = (place) => place.total_carbon_kg_per_month;
-const cost = (place) => place.cost_usd_per_month ?? Infinity;
+export const carbon = (place) => place.total_carbon_kg_per_month;
+export const cost = (place) => place.cost_usd_per_month; // null when it has no price
+const costOrLast = (place) => cost(place) ?? Infinity;
 
 // Best place first. "stay" when nothing beats today. "distance" counts too when it is given.
 export function rank(today, places, sort, distance) {
-  const goals = distance ? [carbon, cost, distance] : [carbon, cost];
+  const goals = distance ? [carbon, costOrLast, distance] : [carbon, costOrLast];
   const order = {
     Balanced: () => balanced([today, ...places], goals),
-    Carbon: () => by(carbon, cost),
-    Cost: () => by(cost, carbon),
+    Carbon: () => by(carbon, costOrLast),
+    Cost: () => by(costOrLast, carbon),
     Distance: () => by(distance ?? carbon, carbon),
   }[sort]();
   const ranked = [...places].sort(order);

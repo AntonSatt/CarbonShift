@@ -3,7 +3,7 @@
 from collections.abc import Callable
 from typing import Any
 
-from carbonshift.core.data.instance_types import GCP_INSTANCE_TYPES, InstanceSpec
+from carbonshift.core.data.instance_types import GCP_INSTANCE_TYPES
 from carbonshift.core.models import (
     CloudProvider,
     ResourceSpec,
@@ -15,9 +15,6 @@ from carbonshift.core.providers.base import CloudProviderBase
 
 class GCPProvider(CloudProviderBase):
     """GCP provider — maps Terraform google_* resources to ResourceSpec."""
-
-    def get_instance_spec(self, instance_type: str) -> InstanceSpec | None:
-        return GCP_INSTANCE_TYPES.get(instance_type)
 
     def map_terraform_resource(
         self, tf_resource_type: str, tf_resource_config: dict[str, Any]
@@ -398,5 +395,3 @@ _TF_RESOURCE_MAPPERS: dict[str, Callable[[dict[str, Any]], ResourceSpec]] = {
     "google_compute_global_forwarding_rule": _map_compute_global_forwarding_rule,
     "google_bigtable_instance": _map_bigtable_instance,
 }
-
-SUPPORTED_RESOURCE_TYPES = set(_TF_RESOURCE_MAPPERS.keys())

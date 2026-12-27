@@ -6,7 +6,7 @@ Servers have real list prices. Other resources use approximate prices from prici
 from __future__ import annotations
 
 from carbonshift.core.data.coefficients import HOURS_PER_MONTH
-from carbonshift.core.data.instance_match import INSTANCE_TYPES
+from carbonshift.core.data.instance_match import servers_in
 from carbonshift.core.data.pricing import (
     AWS_CLOUDFRONT_PER_GB,
     AWS_DATA_TRANSFER_PER_GB,
@@ -97,9 +97,7 @@ def _server_cost(spec: ResourceSpec) -> float | None:
     hourly = hourly_price(spec.provider.value, spec.instance_type, spec.region)
     if hourly is None:
         return 0.0
-    each = INSTANCE_TYPES[spec.provider.value].get(spec.instance_type)
-    servers = max(spec.vcpus // each.vcpus, 1) if each and each.vcpus else 1
-    return hourly * servers * HOURS_PER_MONTH
+    return hourly * servers_in(spec) * HOURS_PER_MONTH
 
 
 # ===========================================================================

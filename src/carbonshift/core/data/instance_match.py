@@ -9,6 +9,7 @@ from carbonshift.core.data.instance_types import (
     InstanceSpec,
 )
 from carbonshift.core.data.server_prices import FETCHED_TYPES, hourly_price
+from carbonshift.core.models import ResourceSpec
 
 INSTANCE_TYPES: dict[str, dict[str, InstanceSpec]] = {
     "aws": AWS_INSTANCE_TYPES,
@@ -22,6 +23,13 @@ INSTANCE_TYPES: dict[str, dict[str, InstanceSpec]] = {
         for provider, types in FETCHED_TYPES.items()
     },
 }
+
+
+def servers_in(spec: ResourceSpec) -> int:
+    """A node group is one resource with the processors of all its servers."""
+    each = INSTANCE_TYPES[spec.provider.value].get(spec.instance_type or "")
+    return max(spec.vcpus // each.vcpus, 1) if each else 1
+
 
 # Servers that share their CPU with others only replace each other
 _SHARED = ("t2.", "t3.", "t3a.", "t4g.", "Standard_B")
