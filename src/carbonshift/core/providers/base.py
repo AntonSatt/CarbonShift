@@ -3,16 +3,11 @@
 from abc import ABC, abstractmethod
 from typing import Any
 
-from carbonshift.core.data.instance_types import InstanceSpec
 from carbonshift.core.models import ResourceSpec
 
 
 class CloudProviderBase(ABC):
     """Interface that all cloud providers must implement."""
-
-    @abstractmethod
-    def get_instance_spec(self, instance_type: str) -> InstanceSpec | None:
-        """Return hardware spec for an instance type, or None if unknown."""
 
     @abstractmethod
     def map_terraform_resource(

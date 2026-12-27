@@ -6,8 +6,9 @@ Servers have real list prices. Other resources use approximate prices from prici
 from __future__ import annotations
 
 from carbonshift.core.data.coefficients import HOURS_PER_MONTH
-from carbonshift.core.data.instance_match import INSTANCE_TYPES
+from carbonshift.core.data.instance_match import servers_in
 from carbonshift.core.data.pricing import (
+    AWS_CACHE_HOURLY,
     AWS_CLOUDFRONT_PER_GB,
     AWS_DATA_TRANSFER_PER_GB,
     AWS_DYNAMODB_RCU_HOUR,
@@ -19,7 +20,6 @@ from carbonshift.core.data.pricing import (
     AWS_LAMBDA_PER_REQUEST,
     AWS_NAT_GATEWAY_HOURLY,
     AWS_NAT_GATEWAY_PER_GB,
-    AWS_ONDEMAND_HOURLY,
     AWS_REGION_MULTIPLIER,
     AWS_STORAGE_PRICING,
     AZURE_CDN_PER_GB,
@@ -33,7 +33,6 @@ from carbonshift.core.data.pricing import (
     AZURE_LB_PER_GB,
     AZURE_NAT_GATEWAY_HOURLY,
     AZURE_NAT_PER_GB,
-    AZURE_ONDEMAND_HOURLY,
     AZURE_REDIS_PER_GB_HOUR,
     AZURE_REGION_MULTIPLIER,
     AZURE_STORAGE_PRICING,
@@ -97,9 +96,7 @@ def _server_cost(spec: ResourceSpec) -> float | None:
     hourly = hourly_price(spec.provider.value, spec.instance_type, spec.region)
     if hourly is None:
         return 0.0
-    each = INSTANCE_TYPES[spec.provider.value].get(spec.instance_type)
-    servers = max(spec.vcpus // each.vcpus, 1) if each and each.vcpus else 1
-    return hourly * servers * HOURS_PER_MONTH
+    return hourly * servers_in(spec) * HOURS_PER_MONTH
 
 
 # ===========================================================================
@@ -160,25 +157,22 @@ def _aws_database_cost(spec: ResourceSpec, multiplier: float) -> float:
     is_elasticache = (
         spec.terraform_type == "aws_elasticache_cluster"
         and spec.instance_type
-        and spec.instance_type in AWS_ONDEMAND_HOURLY
+        and spec.instance_type in AWS_CACHE_HOURLY
     )
     if is_elasticache:
-        hourly = AWS_ONDEMAND_HOURLY[spec.instance_type]  # type: ignore[index]
+        hourly = AWS_CACHE_HOURLY[spec.instance_type]  # type: ignore[index]
         from carbonshift.core.data.instance_types import AWS_INSTANCE_TYPES
 
         node_spec = AWS_INSTANCE_TYPES.get(spec.instance_type)  # type: ignore[arg-type]
         node_count = spec.vcpus // node_spec.vcpus if node_spec and node_spec.vcpus else 1
         return hourly * HOURS_PER_MONTH * node_count * multiplier
 
-    # RDS — uses db.* types, map to EC2 pricing (roughly similar)
-    if spec.instance_type:
-        ec2_type = spec.instance_type.removeprefix("db.")
-        hourly = AWS_ONDEMAND_HOURLY.get(ec2_type, 0.0)
-        if hourly > 0:
-            # RDS is typically ~1.3-1.5x EC2 pricing
-            instance_cost = hourly * 1.4 * HOURS_PER_MONTH * multiplier
-            storage_cost = spec.storage_gb * AWS_STORAGE_PRICING.get("gp2", 0.10) * multiplier
-            return instance_cost + storage_cost
+    # RDS costs roughly 1.4 times the same server in EC2
+    server = (spec.instance_type or "").removeprefix("db.")
+    server_hourly = hourly_price("aws", server, spec.region)
+    if server_hourly is not None:
+        storage_cost = spec.storage_gb * AWS_STORAGE_PRICING.get("gp2", 0.10) * multiplier
+        return server_hourly * 1.4 * HOURS_PER_MONTH + storage_cost
 
     return 0.0
 
@@ -372,14 +366,13 @@ def _azure_database_cost(spec: ResourceSpec, multiplier: float) -> float:
     if spec.terraform_type == "azurerm_redis_cache":
         return spec.memory_gb * AZURE_REDIS_PER_GB_HOUR * HOURS_PER_MONTH * multiplier
 
-    # SQL / PostgreSQL — use instance type pricing
-    if spec.instance_type and spec.instance_type in AZURE_ONDEMAND_HOURLY:
-        hourly = AZURE_ONDEMAND_HOURLY[spec.instance_type]
-        instance_cost = hourly * 1.3 * HOURS_PER_MONTH * multiplier
+    # SQL and PostgreSQL cost roughly 1.3 times the same server
+    hourly = hourly_price("azure", spec.instance_type or "", spec.region)
+    if hourly is not None:
         storage_cost = (
             spec.storage_gb * AZURE_STORAGE_PRICING.get("StandardSSD_LRS", 0.075) * multiplier
         )
-        return instance_cost + storage_cost
+        return hourly * 1.3 * HOURS_PER_MONTH + storage_cost
 
     # Fallback
     instance_cost = spec.vcpus * 0.05 * HOURS_PER_MONTH * multiplier

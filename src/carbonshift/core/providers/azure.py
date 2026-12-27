@@ -3,7 +3,7 @@
 from collections.abc import Callable
 from typing import Any
 
-from carbonshift.core.data.instance_types import AZURE_INSTANCE_TYPES, InstanceSpec
+from carbonshift.core.data.instance_types import AZURE_INSTANCE_TYPES
 from carbonshift.core.models import (
     CloudProvider,
     ResourceSpec,
@@ -15,9 +15,6 @@ from carbonshift.core.providers.base import CloudProviderBase
 
 class AzureProvider(CloudProviderBase):
     """Azure provider — maps Terraform azurerm_* resources to ResourceSpec."""
-
-    def get_instance_spec(self, instance_type: str) -> InstanceSpec | None:
-        return AZURE_INSTANCE_TYPES.get(instance_type)
 
     def map_terraform_resource(
         self, tf_resource_type: str, tf_resource_config: dict[str, Any]
@@ -326,5 +323,3 @@ _TF_RESOURCE_MAPPERS: dict[str, Callable[[dict[str, Any]], ResourceSpec]] = {
     "azurerm_kubernetes_cluster": _map_kubernetes_cluster,
     "azurerm_container_group": _map_container_group,
 }
-
-SUPPORTED_RESOURCE_TYPES = set(_TF_RESOURCE_MAPPERS.keys())

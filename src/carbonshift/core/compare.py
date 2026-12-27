@@ -1,7 +1,7 @@
 """Compare what the same resources would emit and cost in other places."""
 
 from carbonshift.core.data.grid_intensity import GRID_INTENSITY, GRID_SOURCE
-from carbonshift.core.data.instance_match import INSTANCE_TYPES, find_equivalent
+from carbonshift.core.data.instance_match import INSTANCE_TYPES, find_equivalent, servers_in
 from carbonshift.core.data.region_locations import REGION_LOCATIONS
 from carbonshift.core.data.region_mapping import get_equivalent_region
 from carbonshift.core.data.region_zones import OWNER_COUNTRY, REGION_ZONES
@@ -85,9 +85,7 @@ def compare_places(
 
 
 def _estimate_at(
-    resources: list[ResourceSpec],
-    moved: list[ResourceSpec],
-    place: Place,
+    resources: list[ResourceSpec], moved: list[ResourceSpec], place: Place
 ) -> PlaceEstimate:
     provider, region = place
     result = scan_resources(moved)
@@ -119,16 +117,13 @@ def _move(spec: ResourceSpec, provider: CloudProvider, region: str) -> ResourceS
 
     changes: dict[str, object] = {"provider": provider, "region": region}
     if spec.instance_type:
-        source = INSTANCE_TYPES[spec.provider.value].get(spec.instance_type)
         match = find_equivalent(spec.provider.value, spec.instance_type, provider.value, region)
         changes["instance_type"] = match
-        if source and match:
-            # A node group is one resource with the resources of all its nodes
-            nodes = max(spec.vcpus // source.vcpus, 1)
+        if match:
             target = INSTANCE_TYPES[provider.value][match]
             changes |= {
                 "terraform_type": "",
-                "count": spec.count * nodes,
+                "count": spec.count * servers_in(spec),
                 "vcpus": target.vcpus,
                 "memory_gb": target.memory_gb,
                 "gpu_count": target.gpu_count,

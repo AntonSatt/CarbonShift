@@ -4,8 +4,8 @@
 const PROVIDERS = ["aws", "google", "azurerm"];
 const prefix = (type) => PROVIDERS.find((p) => type.startsWith(`${p}_`));
 
-// fields: the attribute names the engine reads. Returns the plan to send, and the
-// real addresses in the same order as the resources in it.
+// fields: the attribute names the engine reads. Returns the plan to send and how many
+// resources it has.
 export function strip(text, fields) {
   let data;
   try {
@@ -19,7 +19,7 @@ export function strip(text, fields) {
 
   const usable = found.filter((r) => typeof r.type === "string" && prefix(r.type) && r.mode !== "data");
   return {
-    addresses: usable.map((r) => r.address),
+    count: usable.length,
     plan: {
       format_version: "1.0",
       planned_values: {
@@ -43,13 +43,8 @@ function fromPlan(data) {
 }
 
 function fromState(data) {
-  return data.resources.flatMap((r) =>
-    (r.instances ?? []).map((instance, i) => ({
-      address: `${r.module ? `${r.module}.` : ""}${r.type}.${r.name}${r.instances.length > 1 ? `[${instance.index_key ?? i}]` : ""}`,
-      mode: r.mode,
-      type: r.type,
-      values: instance.attributes,
-    })),
+  return data.resources.flatMap(({ mode, type, instances = [] }) =>
+    instances.map(({ attributes }) => ({ mode, type, values: attributes })),
   );
 }
 

@@ -1,60 +1,11 @@
-"""Static cloud on-demand pricing data (USD/hour, Linux).
+"""Approximate prices, written by hand, for what has no fetched price.
 
-These are approximate list prices for baseline regions.
-Regional price multipliers adjust for other regions.
+US dollars. A multiplier per region adjusts the baseline. Servers are in server_prices.py,
+except Google's, which are here until its price list can be fetched.
 """
 
-# On-demand hourly prices (USD) — us-east-1, Linux
-AWS_ONDEMAND_HOURLY: dict[str, float] = {
-    # T3 — burstable
-    "t3.nano": 0.0052,
-    "t3.micro": 0.0104,
-    "t3.small": 0.0208,
-    "t3.medium": 0.0416,
-    "t3.large": 0.0832,
-    "t3.xlarge": 0.1664,
-    "t3.2xlarge": 0.3328,
-    # T2 — older burstable
-    "t2.micro": 0.0116,
-    "t2.small": 0.023,
-    "t2.medium": 0.0464,
-    "t2.large": 0.0928,
-    # M5 — general purpose
-    "m5.large": 0.096,
-    "m5.xlarge": 0.192,
-    "m5.2xlarge": 0.384,
-    "m5.4xlarge": 0.768,
-    "m5.8xlarge": 1.536,
-    "m5.12xlarge": 2.304,
-    "m5.16xlarge": 3.072,
-    "m5.24xlarge": 4.608,
-    # M6i — general purpose (newer)
-    "m6i.large": 0.096,
-    "m6i.xlarge": 0.192,
-    "m6i.2xlarge": 0.384,
-    "m6i.4xlarge": 0.768,
-    # C5 — compute optimized
-    "c5.large": 0.085,
-    "c5.xlarge": 0.17,
-    "c5.2xlarge": 0.34,
-    "c5.4xlarge": 0.68,
-    "c5.9xlarge": 1.53,
-    "c5.18xlarge": 3.06,
-    # R5 — memory optimized
-    "r5.large": 0.126,
-    "r5.xlarge": 0.252,
-    "r5.2xlarge": 0.504,
-    "r5.4xlarge": 1.008,
-    # GPU
-    "p3.2xlarge": 3.06,
-    "p3.8xlarge": 12.24,
-    "p3.16xlarge": 24.48,
-    "g4dn.xlarge": 0.526,
-    "g4dn.2xlarge": 0.752,
-    "g5.xlarge": 1.006,
-    "g5.2xlarge": 1.212,
-    "p4d.24xlarge": 32.7726,
-    # ElastiCache
+# ElastiCache nodes, hourly (USD), us-east-1
+AWS_CACHE_HOURLY: dict[str, float] = {
     "cache.t3.micro": 0.017,
     "cache.t3.small": 0.034,
     "cache.t3.medium": 0.068,
@@ -216,7 +167,6 @@ GCP_STORAGE_PRICING: dict[str, float] = {
 # Cloud Functions
 GCP_FUNCTIONS_PER_INVOCATION = 0.0000004  # $0.40 per 1M
 GCP_FUNCTIONS_PER_GB_SECOND = 0.0000025
-GCP_FUNCTIONS_PER_GHZ_SECOND = 0.0000100
 
 # Cloud NAT
 GCP_NAT_GATEWAY_HOURLY = 0.044
@@ -246,47 +196,6 @@ GCP_BIGTABLE_STORAGE_GB_MONTH = 0.17
 # ===========================================================================
 # Azure pricing (baseline: eastus)
 # ===========================================================================
-
-AZURE_ONDEMAND_HOURLY: dict[str, float] = {
-    # B-series — burstable
-    "Standard_B1s": 0.0104,
-    "Standard_B2s": 0.0416,
-    "Standard_B4ms": 0.1660,
-    "Standard_B8ms": 0.3320,
-    # D-series v5 — general purpose
-    "Standard_D2s_v5": 0.0960,
-    "Standard_D4s_v5": 0.1920,
-    "Standard_D8s_v5": 0.3840,
-    "Standard_D16s_v5": 0.7680,
-    "Standard_D32s_v5": 1.5360,
-    "Standard_D48s_v5": 2.3040,
-    "Standard_D64s_v5": 3.0720,
-    "Standard_D96s_v5": 4.6080,
-    # E-series v5 — memory optimized
-    "Standard_E2s_v5": 0.1260,
-    "Standard_E4s_v5": 0.2520,
-    "Standard_E8s_v5": 0.5040,
-    "Standard_E16s_v5": 1.0080,
-    "Standard_E32s_v5": 2.0160,
-    "Standard_E48s_v5": 3.0240,
-    "Standard_E64s_v5": 4.0320,
-    # F-series v2 — compute optimized
-    "Standard_F2s_v2": 0.0846,
-    "Standard_F4s_v2": 0.1690,
-    "Standard_F8s_v2": 0.3380,
-    "Standard_F16s_v2": 0.6770,
-    "Standard_F32s_v2": 1.3530,
-    "Standard_F48s_v2": 2.0300,
-    "Standard_F64s_v2": 2.7060,
-    "Standard_F72s_v2": 3.0450,
-    # NC-series — GPU (T4)
-    "Standard_NC4as_T4_v3": 0.5260,
-    "Standard_NC8as_T4_v3": 0.7520,
-    "Standard_NC16as_T4_v3": 1.2040,
-    "Standard_NC64as_T4_v3": 4.3520,
-    # ND-series — GPU (V100)
-    "Standard_ND40rs_v2": 22.0320,
-}
 
 AZURE_REGION_MULTIPLIER: dict[str, float] = {
     "eastus": 1.0,

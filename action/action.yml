@@ -5,8 +5,8 @@ branding:
   color: "green"
 
 inputs:
-  terraform_dir:
-    description: "Path to directory containing Terraform JSON (unused if before/after provided)"
+  plan:
+    description: "Path to the output of terraform show -json (not used with before and after)"
     required: false
     default: ""
   terraform_json_before:
@@ -25,10 +25,6 @@ inputs:
     description: "Post results as a PR comment (requires PR context)"
     required: false
     default: "true"
-  version:
-    description: "CarbonShift version to install"
-    required: false
-    default: "latest"
 
 outputs:
   total_carbon_kg:
@@ -42,24 +38,20 @@ runs:
   using: "composite"
   steps:
     - name: Set up Python
-      uses: actions/setup-python@v5
+      uses: actions/setup-python@v6
       with:
         python-version: "3.13"
 
+    # From the same commit as the action itself
     - name: Install CarbonShift
       shell: bash
-      run: |
-        if [ "${{ inputs.version }}" = "latest" ]; then
-          pip install carbonshift
-        else
-          pip install "carbonshift==${{ inputs.version }}"
-        fi
+      run: pip install --quiet "${{ github.action_path }}/.."
 
     - name: Run CarbonShift
       id: run
       shell: bash
       env:
-        INPUT_TERRAFORM_DIR: ${{ inputs.terraform_dir }}
+        INPUT_PLAN: ${{ inputs.plan }}
         INPUT_BEFORE: ${{ inputs.terraform_json_before }}
         INPUT_AFTER: ${{ inputs.terraform_json_after }}
         INPUT_BUDGET: ${{ inputs.carbon_budget }}
