@@ -44,6 +44,7 @@ jobs:
       - run: |
           docker run --rm -v "$PWD/examples:/examples:ro" carbonshift \
             scan -t /examples/aws-web-app/plan-example.json -f json | tee result.json
+          jq -e '.resource_count > 0 and .grid_data.name != null' result.json
 
   web:
     name: Build the web app and call it
@@ -61,4 +62,3 @@ jobs:
           curl --silent --fail http://127.0.0.1:8000/ | grep -q CarbonShift
           curl --silent --fail 'http://127.0.0.1:8000/api/compare?provider=aws&region=eu-central-1&instance_type=m5.large' \
             | jq -e '.places | length > 100'
-          jq -e '.resource_count > 0 and .grid_data.name != null' result.json
