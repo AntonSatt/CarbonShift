@@ -1,0 +1,5 @@
+# How ripen rolls this out, and what its AI needs to know.
+[rollout]
+	with = app carbonshift-web
+[about]
+	text = "Öppen mot internet. FastAPI i en enda container, skrivskyddad och utan root. Ingen inloggning, ingen databas, inga nycklar, och den anropar inga andra tjänster. Kommandoradsverktyget i samma repo körs inte hos oss."
