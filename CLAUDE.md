@@ -6,14 +6,16 @@ Rework of https://github.com/AntonSatt/carbon_shift_website — that was the MVP
 
 ## Tech Stack
 - Python 3.10+, Typer (CLI), Pydantic (models), Rich (formatting)
-- Build: Hatchling, published to PyPI as `carbonshift`
+- Build: Hatchling, not on PyPI yet
 - Tests: pytest
 
 ## Repository Structure
 - `src/carbonshift/` - Main package (src layout)
 - `src/carbonshift/cli/` - CLI commands (scan, compare, report)
 - `src/carbonshift/core/` - Business logic, calculators, providers, data
-- `src/carbonshift/core/scan.py` - The one way from resources to a result. New entry points (web, MCP) call this.
+- `src/carbonshift/core/scan.py` - The one way from resources to a result. New entry points call this.
+- `src/carbonshift/core/compare.py` - The one way to compare places. Never return a guessed price: leave it out and name the resource in `no_price_for`.
+- `src/carbonshift/mcp_server.py` - MCP server for AI assistants, three tools on the same engine
 - `src/carbonshift/parsers/` - Terraform/infrastructure parsers
 - `src/carbonshift/formatters/` - Output formatters (table, JSON, markdown)
 - `tests/` - pytest tests mirroring src structure

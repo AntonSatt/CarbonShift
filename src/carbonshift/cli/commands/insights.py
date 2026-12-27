@@ -6,7 +6,7 @@ from typing import Annotated
 import typer
 from rich.console import Console
 
-from carbonshift.cli.warnings import warn_skipped
+from carbonshift.cli.output import warn_skipped
 from carbonshift.core.clients.llm import LLMClient
 from carbonshift.core.insights import prepare_insight_context
 from carbonshift.core.scan import scan_resources

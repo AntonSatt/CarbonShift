@@ -91,7 +91,7 @@ def estimate_cost(
 
     return CostEstimate(
         resource_name=spec.name,
-        monthly_usd=round(monthly_usd, 2),
+        monthly_usd=round(monthly_usd * spec.count, 2),
         source="static",
     )
 
@@ -108,7 +108,7 @@ def _try_live_pricing(
             spec.instance_type,  # type: ignore[arg-type]
         )
         if result.source == "live" and result.hourly_usd > 0:
-            monthly_usd = result.hourly_usd * HOURS_PER_MONTH
+            monthly_usd = result.hourly_usd * HOURS_PER_MONTH * spec.count
             return CostEstimate(
                 resource_name=spec.name,
                 monthly_usd=round(monthly_usd, 2),

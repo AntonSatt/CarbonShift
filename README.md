@@ -9,7 +9,8 @@ CarbonShift scans your Terraform plans and live cloud accounts to estimate carbo
 - **Terraform-native** — scans `terraform show -json` output directly, no agents or sidecars
 - **Multi-cloud** — AWS, Azure, and GCP with 42 supported resource types
 - **Carbon + cost together** — see emissions *and* spend side by side
-- **CI/CD integration** — GitHub Action, Docker image, pre-commit hook
+- **For AI assistants**: an MCP server with the same engine
+- **CI/CD**: JSON and Markdown output, exit codes for budgets, Docker
 - **Live data** — real-time grid carbon intensity via Electricity Maps API
 - **Live pricing** — current cloud pricing from AWS, Azure, and GCP APIs
 - **AI insights** — AI-powered sustainability recommendations via Claude or OpenAI
@@ -19,18 +20,38 @@ CarbonShift scans your Terraform plans and live cloud accounts to estimate carbo
 
 ## Install
 
-```bash
-pip install carbonshift
-```
-
-With cloud scanning support:
+CarbonShift is not on PyPI yet. Install it from GitHub, for example with [pipx](https://pipx.pypa.io):
 
 ```bash
-pip install "carbonshift[aws]"       # AWS account scanning (boto3)
-pip install "carbonshift[azure]"     # Azure account scanning
-pip install "carbonshift[gcp]"       # GCP account scanning
-pip install "carbonshift[all-clouds]" # All cloud SDKs
+pipx install "carbonshift[mcp] @ git+https://github.com/AntonSatt/CarbonShift"
 ```
+
+`mcp` adds the server for AI assistants. Other extras are `aws`, `azure`, `gcp` and `all-clouds`, for scanning live accounts.
+
+## Use It From Your AI Assistant
+
+CarbonShift has an [MCP](https://modelcontextprotocol.io) server, so an assistant can calculate with the same engine as the command line instead of guessing.
+
+```bash
+# Claude Code
+claude mcp add carbonshift -- carbonshift mcp
+```
+
+Other assistants use the same command:
+
+```json
+{ "mcpServers": { "carbonshift": { "command": "carbonshift", "args": ["mcp"] } } }
+```
+
+Then ask, for example: *"We run four m5.large in Frankfurt. Where in Europe would they emit less, and what would it cost?"* or *"Check plan.json before I apply it."*
+
+| Tool | What it does |
+|---|---|
+| `list_options` | Regions and server types for a cloud |
+| `estimate` | Emissions, energy and cost for servers or a Terraform plan |
+| `compare` | The same workload in other regions and clouds, best first |
+
+The server runs on your computer and reads the plan locally. The assistant gets resource names, types, sizes and regions, not the rest of the plan. Every answer has a range and names the source of the grid data.
 
 ## Quick Start
 
@@ -115,39 +136,20 @@ carbonshift scan --terraform plan.json --live --live-pricing
 
 ## CI/CD Integration
 
-### GitHub Action
+### GitHub Actions
+
+A ready-made action is planned. Until then, install CarbonShift in the job and run it on the plan:
 
 ```yaml
-# .github/workflows/carbonshift.yml
-name: Carbon Impact
-on:
-  pull_request:
-    paths: ["infra/**"]
-
-jobs:
-  carbon:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Terraform Plan
-        run: |
-          cd infra
-          terraform init
-          terraform plan -out=tfplan
-          terraform show -json tfplan > plan.json
-
-      - uses: carbonshift/action@v1
-        with:
-          terraform_dir: infra
-          carbon_budget: 100  # kg CO2e/month — fails if exceeded
-          comment_on_pr: true
+- run: pip install "git+https://github.com/AntonSatt/CarbonShift"
+- run: carbonshift scan --terraform plan.json --format markdown --threshold 100 >> "$GITHUB_STEP_SUMMARY"
 ```
 
 ### Docker
 
 ```bash
-docker run --rm -v $(pwd):/data carbonshift/cli scan --terraform /data/plan.json
+docker build -t carbonshift .
+docker run --rm -v "$PWD:/data:ro" carbonshift scan --terraform /data/plan.json
 ```
 
 ### Pre-commit Hook
@@ -155,8 +157,8 @@ docker run --rm -v $(pwd):/data carbonshift/cli scan --terraform /data/plan.json
 ```yaml
 # .pre-commit-config.yaml
 repos:
-  - repo: https://github.com/carbonshift/carbonshift
-    rev: v0.1.0
+  - repo: https://github.com/AntonSatt/CarbonShift
+    rev: main
     hooks:
       - id: carbonshift
         args: [scan, --terraform, plan.json, --threshold, "100"]
@@ -179,7 +181,7 @@ In CI, this returns exit code 1 when the budget is exceeded — use it as a qual
 # Rich terminal table (default)
 carbonshift scan --terraform plan.json
 
-# JSON (for programmatic use)
+# JSON (every analysis command except insights)
 carbonshift scan --terraform plan.json --format json
 
 # Markdown (for reports and PR comments)
@@ -204,8 +206,8 @@ carbonshift scan --terraform plan.json --format markdown
 ## Development
 
 ```bash
-git clone https://github.com/carbonshift/carbonshift.git
-cd carbonshift
+git clone https://github.com/AntonSatt/CarbonShift.git
+cd CarbonShift
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -e ".[dev]"

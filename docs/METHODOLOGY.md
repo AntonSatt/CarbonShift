@@ -211,6 +211,14 @@ When users can provide actual utilization data (from CloudWatch, Azure Monitor, 
 
 ---
 
+## Comparing Clouds
+
+A server in another cloud is the cheapest type there with at least as many vCPUs, as much memory and the same GPU. Burstable servers are only suggested for burstable servers.
+
+Only servers can be translated between clouds so far. If a workload also has databases, functions or networking, the cost in the other cloud is left out rather than guessed. The built-in prices are approximate list prices.
+
+---
+
 ## Known Limitations and Accuracy
 
 These are estimates, not exact measurements. Cloud providers don't expose per-instance power meters. Here's what to keep in mind:
