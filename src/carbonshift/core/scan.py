@@ -45,6 +45,8 @@ def scan_resources(
     return ScanResult(
         resources=estimates,
         total_carbon_kg_per_month=sum(e.total_carbon_kg_per_month for e in estimates),
+        low_carbon_kg_per_month=sum(e.low_carbon_kg_per_month for e in estimates),
+        high_carbon_kg_per_month=sum(e.high_carbon_kg_per_month for e in estimates),
         total_operational_kwh_per_month=sum(e.operational_kwh_per_month for e in estimates),
         total_estimated_cost_usd=round(total_cost, 2) if total_cost > 0 else None,
         resource_count=len(estimates),

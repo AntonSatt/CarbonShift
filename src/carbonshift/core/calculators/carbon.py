@@ -9,12 +9,14 @@ from carbonshift.core.data.coefficients import (
     DEFAULT_CPU_UTILIZATION,
     EMBODIED_BASELINE_KG_CO2E,
     EMBODIED_LIFESPAN_YEARS,
+    EMBODIED_UNCERTAINTY,
     GPU_COEFFICIENTS,
     HOURS_PER_MONTH,
     LAMBDA_MB_PER_VCPU,
     MEMORY_KWH_PER_GB_HOUR,
     NETWORK_KWH_PER_GB,
     STORAGE_WH_PER_TB,
+    UNKNOWN_CPU_UTILIZATION_RANGE,
 )
 from carbonshift.core.data.grid_intensity import GRID_INTENSITY
 from carbonshift.core.data.pue import GLOBAL_PUE, REGION_PUE
@@ -44,15 +46,17 @@ def get_pue(provider: CloudProvider, region: str) -> float:
     return REGION_PUE.get(provider.value, {}).get(region, GLOBAL_PUE[provider.value])
 
 
+def _utilization(spec: ResourceSpec) -> float:
+    return DEFAULT_CPU_UTILIZATION if spec.cpu_utilization is None else spec.cpu_utilization
+
+
 def _compute_energy_kwh(spec: ResourceSpec) -> float:
     """Calculate monthly energy (kWh) for a compute resource."""
     coefficients = COMPUTE_COEFFICIENTS.get(spec.provider.value)
     if coefficients is None:
         raise UnsupportedResourceError(f"No compute coefficients for provider: {spec.provider}")
 
-    utilization = (
-        spec.cpu_utilization if spec.cpu_utilization is not None else DEFAULT_CPU_UTILIZATION
-    )
+    utilization = _utilization(spec)
     avg_watts = coefficients.min_watts_per_vcpu + utilization * (
         coefficients.max_watts_per_vcpu - coefficients.min_watts_per_vcpu
     )
@@ -94,7 +98,7 @@ def _serverless_energy_kwh(spec: ResourceSpec) -> float:
     avg_duration_hours = (spec.lambda_avg_duration_ms / 1000.0) / 3600.0
     total_hours = avg_duration_hours * spec.lambda_invocations_per_month
 
-    avg_watts = coefficients.min_watts_per_vcpu + DEFAULT_CPU_UTILIZATION * (
+    avg_watts = coefficients.min_watts_per_vcpu + _utilization(spec) * (
         coefficients.max_watts_per_vcpu - coefficients.min_watts_per_vcpu
     )
     return avg_watts * estimated_vcpus * total_hours / 1000.0
@@ -126,42 +130,44 @@ def _embodied_carbon_g_per_month(spec: ResourceSpec) -> float:
     return monthly_embodied_kg * 1000.0  # convert kg to grams
 
 
+def _energy_kwh(spec: ResourceSpec) -> float:
+    """Calculate monthly energy (kWh) for the servers behind a resource, without PUE."""
+    if spec.resource_type == ResourceType.COMPUTE:
+        return _compute_energy_kwh(spec)
+    if spec.resource_type == ResourceType.STORAGE:
+        return _storage_energy_kwh(spec)
+    if spec.resource_type == ResourceType.DATABASE:
+        return _compute_energy_kwh(spec) + _storage_energy_kwh(spec)
+    if spec.resource_type == ResourceType.SERVERLESS:
+        return _serverless_energy_kwh(spec)
+    if spec.resource_type == ResourceType.NETWORKING:
+        return _networking_energy_kwh(spec)
+    raise UnsupportedResourceError(f"Unsupported resource type: {spec.resource_type}")
+
+
 def calculate_carbon(spec: ResourceSpec, live_intensity: float | None = None) -> CarbonEstimate:
     """Calculate carbon emissions for a resource.
 
     Uses the yearly average of the grid unless a live intensity is given.
     """
-    # Calculate energy based on resource type
-    energy_kwh: float
-    if spec.resource_type == ResourceType.COMPUTE:
-        energy_kwh = _compute_energy_kwh(spec)
-    elif spec.resource_type == ResourceType.STORAGE:
-        energy_kwh = _storage_energy_kwh(spec)
-    elif spec.resource_type == ResourceType.DATABASE:
-        # Database = compute + storage
-        energy_kwh = _compute_energy_kwh(spec) + _storage_energy_kwh(spec)
-    elif spec.resource_type == ResourceType.SERVERLESS:
-        energy_kwh = _serverless_energy_kwh(spec)
-    elif spec.resource_type == ResourceType.NETWORKING:
-        energy_kwh = _networking_energy_kwh(spec)
-    else:
-        raise UnsupportedResourceError(f"Unsupported resource type: {spec.resource_type}")
-
-    # Apply PUE
     pue = get_pue(spec.provider, spec.region)
-    facility_energy_kwh = energy_kwh * pue
-
-    # Get grid intensity and calculate operational carbon
     if live_intensity is None:
         grid_intensity = get_grid_intensity(spec.provider, spec.region)
     else:
         grid_intensity = live_intensity
+
+    facility_energy_kwh = _energy_kwh(spec) * pue
     operational_carbon_g = facility_energy_kwh * grid_intensity
-
-    # Embodied carbon
     embodied_g = _embodied_carbon_g_per_month(spec)
-
     total_g = operational_carbon_g + embodied_g
+
+    def total_at(utilization: float, embodied_factor: float) -> float:
+        if spec.cpu_utilization is not None:
+            utilization = spec.cpu_utilization
+        energy = _energy_kwh(spec.model_copy(update={"cpu_utilization": utilization}))
+        return energy * pue * grid_intensity + embodied_g * embodied_factor
+
+    low, high = UNKNOWN_CPU_UTILIZATION_RANGE
 
     return CarbonEstimate(
         resource_name=spec.name,
@@ -173,6 +179,8 @@ def calculate_carbon(spec: ResourceSpec, live_intensity: float | None = None) ->
         embodied_carbon_g_per_month=round(embodied_g, 2),
         total_carbon_g_per_month=round(total_g, 2),
         total_carbon_kg_per_month=round(total_g / 1000.0, 4),
+        low_carbon_kg_per_month=round(total_at(low, 1 - EMBODIED_UNCERTAINTY) / 1000.0, 4),
+        high_carbon_kg_per_month=round(total_at(high, 1 + EMBODIED_UNCERTAINTY) / 1000.0, 4),
         pue=pue,
         grid_intensity_gco2_per_kwh=grid_intensity,
         grid_intensity_source="static" if live_intensity is None else "live",

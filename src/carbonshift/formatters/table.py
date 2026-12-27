@@ -13,7 +13,8 @@ def format_table(result: ScanResult) -> None:
     has_cost = any(r.estimated_monthly_cost_usd is not None for r in result.resources)
 
     caption_parts = [
-        f"Total: {result.total_carbon_kg_per_month:.2f} kg CO2e/month",
+        f"Total: {result.total_carbon_kg_per_month:.2f} kg CO2e/month "
+        f"(range {result.low_carbon_kg_per_month:.2f}-{result.high_carbon_kg_per_month:.2f})",
         f"{result.total_operational_kwh_per_month:.2f} kWh/month",
         f"{result.resource_count} resources",
     ]
