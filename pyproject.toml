@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "carbonshift"
-version = "0.1.0"
+version = "2.0.0"
 description = "Analyze carbon emissions and cost of cloud infrastructure from Terraform"
 readme = "README.md"
 license = "MIT"
@@ -12,7 +12,7 @@ requires-python = ">=3.11"
 authors = [{ name = "CarbonShift Contributors" }]
 keywords = ["carbon", "cloud", "terraform", "sustainability", "aws"]
 classifiers = [
-    "Development Status :: 3 - Alpha",
+    "Development Status :: 4 - Beta",
     "Environment :: Console",
     "Intended Audience :: Developers",
     "Topic :: Software Development :: Build Tools",

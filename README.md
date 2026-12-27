@@ -1,8 +1,12 @@
 # CarbonShift
 
-**Analyze carbon emissions and cost of cloud infrastructure — before you deploy.**
+**Where should your servers run?** Say what you run today, and see where the same servers would emit less and cost less, across AWS, Azure, Google Cloud, Scaleway and OVHcloud.
 
-CarbonShift scans your Terraform plans and live cloud accounts to estimate carbon footprint, energy consumption, and cost across AWS, Azure, and GCP. CLI-first, CI/CD-ready, multi-cloud.
+**[Try it: carbonshift.antonsatt.com](https://carbonshift.antonsatt.com)**
+
+[![A map of Europe coloured by how clean the electricity is, next to the best place to move twelve servers from Frankfurt](docs/images/carbonshift.jpg)](https://carbonshift.antonsatt.com)
+
+The same engine answers on the web, on the command line and in your AI assistant. It reads Terraform plans, so you can check before you deploy.
 
 ## What Makes CarbonShift Different
 
@@ -37,7 +41,7 @@ Then open <http://localhost:8000>. It stores nothing and calls no other service.
 CarbonShift is not on PyPI yet. Install it from GitHub, for example with [pipx](https://pipx.pypa.io):
 
 ```bash
-pipx install "carbonshift[mcp] @ git+https://github.com/AntonSatt/CarbonShift"
+pipx install "carbonshift[mcp] @ git+https://github.com/AntonSatt/CarbonShift@v2.0.0"
 ```
 
 `mcp` adds the server for AI assistants. Other extras are `aws`, `azure`, `gcp` and `all-clouds`, for scanning live accounts.
@@ -156,7 +160,7 @@ permissions:
 
 steps:
   # ... terraform plan -out tfplan && terraform show -json tfplan > plan.json
-  - uses: AntonSatt/CarbonShift/action@main
+  - uses: AntonSatt/CarbonShift/action@v2.0.0
     with:
       plan: plan.json
       carbon_budget: 100 # kg CO2e a month, optional
@@ -177,7 +181,7 @@ docker run --rm -v "$PWD:/data:ro" carbonshift scan --terraform /data/plan.json
 # .pre-commit-config.yaml
 repos:
   - repo: https://github.com/AntonSatt/CarbonShift
-    rev: main
+    rev: v2.0.0
     hooks:
       - id: carbonshift
         args: [scan, --terraform, plan.json, --threshold, "100"]

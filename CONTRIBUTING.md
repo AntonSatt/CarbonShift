@@ -125,3 +125,7 @@ When adding a new external API client, follow the pattern in `src/carbonshift/co
 - Always fall back to static data on failure
 - Use `httpx` for HTTP requests with explicit timeouts
 - Handle all exceptions gracefully — never let an API failure crash a scan
+
+## Releases
+
+Versions follow [semantic versioning](https://semver.org) and are published as GitHub releases. Change the number in `pyproject.toml`, `src/carbonshift/__init__.py` and the README, merge, and create the release with a tag such as `v2.1.0`. The weekly price updates need no release.
