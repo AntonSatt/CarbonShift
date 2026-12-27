@@ -16,7 +16,9 @@ _DATA = json.loads(
 
 GRID_SOURCE = DataSource(**_DATA["source"])
 
+ZONE_INTENSITY: dict[str, float] = _DATA["zones"]
+
 GRID_INTENSITY: dict[str, dict[str, float]] = {
-    provider: {region: float(_DATA["zones"][zone]) for region, zone in regions.items()}
+    provider: {region: float(ZONE_INTENSITY[zone]) for region, zone in regions.items()}
     for provider, regions in REGION_ZONES.items()
 }

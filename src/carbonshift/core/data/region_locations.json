@@ -1,0 +1,568 @@
+{
+ "aws": {
+  "af-south-1": {
+   "name": "Cape Town",
+   "lat": -33.93,
+   "lon": 18.42
+  },
+  "ap-east-1": {
+   "name": "Hong Kong",
+   "lat": 22.3,
+   "lon": 114.2
+  },
+  "ap-northeast-1": {
+   "name": "Tokyo",
+   "lat": 35.69,
+   "lon": 139.69
+  },
+  "ap-northeast-2": {
+   "name": "Seoul",
+   "lat": 37.57,
+   "lon": 126.98
+  },
+  "ap-northeast-3": {
+   "name": "Osaka",
+   "lat": 34.69,
+   "lon": 135.5
+  },
+  "ap-south-1": {
+   "name": "Mumbai",
+   "lat": 19.08,
+   "lon": 72.88
+  },
+  "ap-south-2": {
+   "name": "Hyderabad",
+   "lat": 17.39,
+   "lon": 78.49
+  },
+  "ap-southeast-1": {
+   "name": "Singapore",
+   "lat": 1.3,
+   "lon": 103.8
+  },
+  "ap-southeast-2": {
+   "name": "Sydney",
+   "lat": -33.87,
+   "lon": 151.21
+  },
+  "ap-southeast-3": {
+   "name": "Jakarta",
+   "lat": -6.17,
+   "lon": 106.83
+  },
+  "ap-southeast-4": {
+   "name": "Melbourne",
+   "lat": -37.81,
+   "lon": 144.96
+  },
+  "ap-southeast-5": {
+   "name": "Malaysia",
+   "lat": 3.15,
+   "lon": 101.69
+  },
+  "ap-southeast-6": {
+   "name": "Auckland",
+   "lat": -36.85,
+   "lon": 174.76
+  },
+  "ap-southeast-7": {
+   "name": "Bangkok",
+   "lat": 13.75,
+   "lon": 100.49
+  },
+  "ca-central-1": {
+   "name": "Montréal",
+   "lat": 45.51,
+   "lon": -73.56
+  },
+  "ca-west-1": {
+   "name": "Calgary",
+   "lat": 51.05,
+   "lon": -114.06
+  },
+  "eu-central-1": {
+   "name": "Frankfurt",
+   "lat": 50.11,
+   "lon": 8.68
+  },
+  "eu-central-2": {
+   "name": "Zürich",
+   "lat": 47.37,
+   "lon": 8.54
+  },
+  "eu-north-1": {
+   "name": "Stockholm",
+   "lat": 59.33,
+   "lon": 18.07
+  },
+  "eu-south-1": {
+   "name": "Milan",
+   "lat": 45.46,
+   "lon": 9.19
+  },
+  "eu-south-2": {
+   "name": "Aragón",
+   "lat": 40.33,
+   "lon": -3.87
+  },
+  "eu-west-1": {
+   "name": "Dublin",
+   "lat": 53.35,
+   "lon": -6.26
+  },
+  "eu-west-2": {
+   "name": "London",
+   "lat": 51.73,
+   "lon": -0.3
+  },
+  "eu-west-3": {
+   "name": "Paris",
+   "lat": 48.86,
+   "lon": 2.35
+  },
+  "il-central-1": {
+   "name": "Tel Aviv",
+   "lat": 32.02,
+   "lon": 34.77
+  },
+  "me-central-1": {
+   "name": "UAE",
+   "lat": 25.26,
+   "lon": 55.3
+  },
+  "me-south-1": {
+   "name": "Bahrain",
+   "lat": 26.22,
+   "lon": 50.54
+  },
+  "sa-east-1": {
+   "name": "São Paulo",
+   "lat": -23.55,
+   "lon": -46.63
+  },
+  "us-east-1": {
+   "name": "Virginia",
+   "lat": 39.11,
+   "lon": -77.55
+  },
+  "us-east-2": {
+   "name": "Ohio",
+   "lat": 39.87,
+   "lon": -84.33
+  },
+  "us-west-1": {
+   "name": "N. California",
+   "lat": 36.78,
+   "lon": -119.42
+  },
+  "us-west-2": {
+   "name": "Oregon",
+   "lat": 45.54,
+   "lon": -122.65
+  }
+ },
+ "gcp": {
+  "africa-south1": {
+   "name": "Johannesburg",
+   "lat": -26.2,
+   "lon": 28.05
+  },
+  "asia-east1": {
+   "name": "Changhua",
+   "lat": 25.04,
+   "lon": 121.56
+  },
+  "asia-east2": {
+   "name": "Hong Kong",
+   "lat": 22.3,
+   "lon": 114.2
+  },
+  "asia-northeast1": {
+   "name": "Tokyo",
+   "lat": 35.69,
+   "lon": 139.69
+  },
+  "asia-northeast2": {
+   "name": "Osaka",
+   "lat": 34.69,
+   "lon": 135.5
+  },
+  "asia-northeast3": {
+   "name": "Seoul",
+   "lat": 37.56,
+   "lon": 126.99
+  },
+  "asia-south1": {
+   "name": "Mumbai",
+   "lat": 19.08,
+   "lon": 72.88
+  },
+  "asia-south2": {
+   "name": "Delhi",
+   "lat": 28.61,
+   "lon": 76.98
+  },
+  "asia-southeast1": {
+   "name": "Singapore",
+   "lat": 1.3,
+   "lon": 103.8
+  },
+  "asia-southeast2": {
+   "name": "Jakarta",
+   "lat": -6.25,
+   "lon": 106.87
+  },
+  "asia-southeast3": {
+   "name": "Bangkok",
+   "lat": 13.75,
+   "lon": 100.49
+  },
+  "australia-southeast1": {
+   "name": "Sydney",
+   "lat": -33.87,
+   "lon": 151.21
+  },
+  "australia-southeast2": {
+   "name": "Melbourne",
+   "lat": -37.81,
+   "lon": 144.96
+  },
+  "europe-central2": {
+   "name": "Warsaw",
+   "lat": 52.23,
+   "lon": 21.01
+  },
+  "europe-north1": {
+   "name": "Hamina",
+   "lat": 60.17,
+   "lon": 24.94
+  },
+  "europe-north2": {
+   "name": "Stockholm",
+   "lat": 59.33,
+   "lon": 18.07
+  },
+  "europe-southwest1": {
+   "name": "Madrid",
+   "lat": 40.33,
+   "lon": -3.87
+  },
+  "europe-west1": {
+   "name": "St. Ghislain",
+   "lat": 51.13,
+   "lon": 4.57
+  },
+  "europe-west10": {
+   "name": "Berlin",
+   "lat": 52.52,
+   "lon": 13.4
+  },
+  "europe-west12": {
+   "name": "Turin",
+   "lat": 45.08,
+   "lon": 7.68
+  },
+  "europe-west2": {
+   "name": "London",
+   "lat": 51.73,
+   "lon": -0.3
+  },
+  "europe-west3": {
+   "name": "Frankfurt",
+   "lat": 50.11,
+   "lon": 8.68
+  },
+  "europe-west4": {
+   "name": "Eemshaven",
+   "lat": 51.92,
+   "lon": 4.5
+  },
+  "europe-west6": {
+   "name": "Zürich",
+   "lat": 47.37,
+   "lon": 8.54
+  },
+  "europe-west8": {
+   "name": "Milan",
+   "lat": 45.47,
+   "lon": 9.19
+  },
+  "europe-west9": {
+   "name": "Paris",
+   "lat": 48.86,
+   "lon": 2.35
+  },
+  "me-central1": {
+   "name": "Doha",
+   "lat": 25.29,
+   "lon": 51.53
+  },
+  "me-central2": {
+   "name": "Dammam",
+   "lat": 26.42,
+   "lon": 50.09
+  },
+  "me-west1": {
+   "name": "Tel Aviv",
+   "lat": 32.02,
+   "lon": 34.77
+  },
+  "northamerica-northeast1": {
+   "name": "Montréal",
+   "lat": 45.51,
+   "lon": -73.56
+  },
+  "northamerica-northeast2": {
+   "name": "Toronto",
+   "lat": 43.74,
+   "lon": -79.37
+  },
+  "northamerica-south1": {
+   "name": "Querétaro",
+   "lat": 23.66,
+   "lon": -102.01
+  },
+  "southamerica-east1": {
+   "name": "São Paulo",
+   "lat": -23.55,
+   "lon": -46.63
+  },
+  "southamerica-west1": {
+   "name": "Santiago",
+   "lat": -33.44,
+   "lon": -70.65
+  },
+  "us-central1": {
+   "name": "Iowa",
+   "lat": 41.57,
+   "lon": -93.61
+  },
+  "us-east1": {
+   "name": "South Carolina",
+   "lat": 34.84,
+   "lon": -82.36
+  },
+  "us-east4": {
+   "name": "Virginia",
+   "lat": 39.11,
+   "lon": -77.55
+  },
+  "us-east5": {
+   "name": "Columbus",
+   "lat": 39.96,
+   "lon": -83.0
+  },
+  "us-south1": {
+   "name": "Dallas",
+   "lat": 32.78,
+   "lon": -96.8
+  },
+  "us-west1": {
+   "name": "Oregon",
+   "lat": 45.54,
+   "lon": -122.4
+  },
+  "us-west2": {
+   "name": "Los Angeles",
+   "lat": 34.11,
+   "lon": -118.41
+  },
+  "us-west3": {
+   "name": "Salt Lake City",
+   "lat": 40.78,
+   "lon": -111.93
+  },
+  "us-west4": {
+   "name": "Las Vegas",
+   "lat": 36.17,
+   "lon": -115.14
+  }
+ },
+ "azure": {
+  "australiaeast": {
+   "name": "Sydney",
+   "lat": -33.86,
+   "lon": 151.21
+  },
+  "australiasoutheast": {
+   "name": "Melbourne",
+   "lat": -37.73,
+   "lon": 145.07
+  },
+  "austriaeast": {
+   "name": "Vienna",
+   "lat": 48.22,
+   "lon": 16.49
+  },
+  "brazilsouth": {
+   "name": "São Paulo",
+   "lat": -22.94,
+   "lon": -47.05
+  },
+  "canadacentral": {
+   "name": "Toronto",
+   "lat": 43.65,
+   "lon": -79.38
+  },
+  "centralindia": {
+   "name": "Pune",
+   "lat": 18.58,
+   "lon": 73.92
+  },
+  "centralus": {
+   "name": "Iowa",
+   "lat": 41.57,
+   "lon": -93.61
+  },
+  "denmarkeast": {
+   "name": "Copenhagen",
+   "lat": 55.69,
+   "lon": 12.58
+  },
+  "eastasia": {
+   "name": "Hong Kong",
+   "lat": 22.27,
+   "lon": 114.19
+  },
+  "eastus": {
+   "name": "Virginia",
+   "lat": 36.68,
+   "lon": -78.38
+  },
+  "eastus2": {
+   "name": "Virginia",
+   "lat": 36.68,
+   "lon": -78.38
+  },
+  "eastus3": {
+   "name": "Georgia",
+   "lat": 33.76,
+   "lon": -84.4
+  },
+  "finlandcentral": {
+   "name": "Helsinki",
+   "lat": 60.21,
+   "lon": 24.68
+  },
+  "francecentral": {
+   "name": "Paris",
+   "lat": 48.86,
+   "lon": 2.35
+  },
+  "germanywestcentral": {
+   "name": "Frankfurt",
+   "lat": 50.11,
+   "lon": 8.68
+  },
+  "greececentral": {
+   "name": "Athens",
+   "lat": 37.99,
+   "lon": 23.75
+  },
+  "indiasouthcentral": {
+   "name": "Hyderabad",
+   "lat": 17.39,
+   "lon": 78.49
+  },
+  "italynorth": {
+   "name": "Milan",
+   "lat": 45.47,
+   "lon": 9.19
+  },
+  "japaneast": {
+   "name": "Tokyo",
+   "lat": 35.68,
+   "lon": 139.77
+  },
+  "mexicocentral": {
+   "name": "Querétaro",
+   "lat": 20.63,
+   "lon": -100.43
+  },
+  "newzealandnorth": {
+   "name": "Auckland",
+   "lat": -36.87,
+   "lon": 174.75
+  },
+  "northcentralus": {
+   "name": "Illinois",
+   "lat": 41.83,
+   "lon": -87.67
+  },
+  "northeurope": {
+   "name": "Dublin",
+   "lat": 53.35,
+   "lon": -6.26
+  },
+  "norwayeast": {
+   "name": "Oslo",
+   "lat": 59.91,
+   "lon": 10.75
+  },
+  "polandcentral": {
+   "name": "Warsaw",
+   "lat": 52.23,
+   "lon": 21.01
+  },
+  "southcentralus": {
+   "name": "Texas",
+   "lat": 29.45,
+   "lon": -98.51
+  },
+  "southeastasia": {
+   "name": "Singapore",
+   "lat": 1.35,
+   "lon": 103.83
+  },
+  "spaincentral": {
+   "name": "Madrid",
+   "lat": 40.44,
+   "lon": -3.68
+  },
+  "swedencentral": {
+   "name": "Gävle",
+   "lat": 60.67,
+   "lon": 17.14
+  },
+  "switzerlandnorth": {
+   "name": "Zürich",
+   "lat": 47.38,
+   "lon": 8.54
+  },
+  "taiwannorth": {
+   "name": "Taipei",
+   "lat": 25.04,
+   "lon": 121.56
+  },
+  "uksouth": {
+   "name": "London",
+   "lat": 51.5,
+   "lon": -0.12
+  },
+  "westcentralus": {
+   "name": "Wyoming",
+   "lat": 41.13,
+   "lon": -104.83
+  },
+  "westeurope": {
+   "name": "Amsterdam",
+   "lat": 51.92,
+   "lon": 4.5
+  },
+  "westus": {
+   "name": "California",
+   "lat": 37.78,
+   "lon": -122.4
+  },
+  "westus2": {
+   "name": "Washington",
+   "lat": 47.23,
+   "lon": -119.85
+  },
+  "westus3": {
+   "name": "Arizona",
+   "lat": 33.47,
+   "lon": -112.06
+  }
+ }
+}

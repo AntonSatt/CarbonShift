@@ -33,6 +33,7 @@ class ResourceSpec(BaseModel):
     region: str
     terraform_type: str = ""
     count: int = 1
+    hours_per_month: float = 730.0
 
     # Compute
     instance_type: str | None = None
@@ -126,6 +127,7 @@ class PlaceEstimate(BaseModel):
 
     provider: CloudProvider
     region: str
+    name: str
     country: str
     grid_intensity_gco2_per_kwh: float
     total_carbon_kg_per_month: float

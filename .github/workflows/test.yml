@@ -32,6 +32,7 @@ jobs:
       - run: ruff format --check src tests scripts
       - run: mypy src
       - run: pytest -q
+      - run: node --test tests/test_web/logic.test.js
 
   image:
     name: Build the image and scan an example
@@ -43,4 +44,21 @@ jobs:
       - run: |
           docker run --rm -v "$PWD/examples:/examples:ro" carbonshift \
             scan -t /examples/aws-web-app/plan-example.json -f json | tee result.json
+
+  web:
+    name: Build the web app and call it
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - run: docker build --target web -t carbonshift-web .
+      - name: Run it as in the cluster, read-only and without root
+        run: |
+          docker run --detach --name web --read-only --cap-drop ALL \
+            --security-opt no-new-privileges --publish 8000:8000 carbonshift-web
+          curl --silent --fail --retry 20 --retry-delay 1 --retry-all-errors http://127.0.0.1:8000/healthz
+          test "$(docker exec web id -u)" != "0"
+          curl --silent --fail http://127.0.0.1:8000/ | grep -q CarbonShift
+          curl --silent --fail 'http://127.0.0.1:8000/api/compare?provider=aws&region=eu-central-1&instance_type=m5.large' \
+            | jq -e '.places | length > 100'
           jq -e '.resource_count > 0 and .grid_data.name != null' result.json

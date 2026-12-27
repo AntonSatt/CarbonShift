@@ -18,6 +18,17 @@ CarbonShift scans your Terraform plans and live cloud accounts to estimate carbo
 - **Cross-cloud comparison** — "your workload on AWS emits X, on GCP it would emit Y"
 - **Carbon budgets** — fail CI if emissions exceed a threshold
 
+## Web App
+
+A map of every AWS, Azure and Google Cloud region, next to a ranked list. Say what you run and where, and see where it would emit and cost less. The address holds the whole comparison, so it can be shared.
+
+```bash
+docker build --target web -t carbonshift-web .
+docker run --rm -p 8000:8000 carbonshift-web
+```
+
+Then open <http://localhost:8000>. It stores nothing and calls no other service.
+
 ## Install
 
 CarbonShift is not on PyPI yet. Install it from GitHub, for example with [pipx](https://pipx.pypa.io):

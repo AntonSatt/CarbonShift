@@ -1,0 +1,12 @@
+{
+  "private": true,
+  "type": "module",
+  "description": "Draws the map of the web app. Only needed when regions or countries change.",
+  "scripts": { "map": "node make.js" },
+  "dependencies": {
+    "d3-geo": "3.1.1",
+    "i18n-iso-countries": "7.14.0",
+    "topojson-client": "3.1.0",
+    "world-atlas": "2.0.2"
+  }
+}
