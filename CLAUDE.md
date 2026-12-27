@@ -5,7 +5,7 @@ CLI tool for analyzing carbon emissions and cost of cloud infrastructure, focuse
 Rework of https://github.com/AntonSatt/carbon_shift_website — that was the MVP, this is the real open-source tool.
 
 ## Tech Stack
-- Python 3.10+, Typer (CLI), Pydantic (models), Rich (formatting)
+- Python 3.11+, Typer (CLI), Pydantic (models), Rich (formatting)
 - Build: Hatchling, not on PyPI yet
 - Tests: pytest
 

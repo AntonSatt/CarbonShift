@@ -8,7 +8,7 @@ version = "0.1.0"
 description = "Analyze carbon emissions and cost of cloud infrastructure from Terraform"
 readme = "README.md"
 license = "MIT"
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 authors = [{ name = "CarbonShift Contributors" }]
 keywords = ["carbon", "cloud", "terraform", "sustainability", "aws"]
 classifiers = [
@@ -57,7 +57,7 @@ carbonshift = "carbonshift.cli.app:app"
 packages = ["src/carbonshift"]
 
 [tool.ruff]
-target-version = "py310"
+target-version = "py311"
 line-length = 100
 
 [tool.ruff.lint]
@@ -70,7 +70,7 @@ asyncio_default_fixture_loop_scope = "function"
 pythonpath = ["src"]
 
 [tool.mypy]
-python_version = "3.10"
+python_version = "3.11"
 strict = true
 
 # Optional cloud SDKs, only installed by those who scan live accounts
