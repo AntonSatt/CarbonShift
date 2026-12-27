@@ -1,4 +1,6 @@
-import { asText, byChoice, carbon, colour, cost, dollars, isEU, kilometres, kilos, rank } from "./logic.js";
+import { AREAS, inArea, kilometres } from "./geo.js";
+import { asText, byChoice, carbon, colour, cost, dollars, isEU, kilos, rank } from "./logic.js";
+import { createMap } from "./map.js";
 import { strip } from "./plan.js";
 
 const $ = (id) => document.getElementById(id);
@@ -16,13 +18,13 @@ const DEFAULTS = {
   ovhcloud: ["DE", "b3-8"],
 };
 
-const [map, options] = await Promise.all([load("map.json"), load("api/options")]).catch((error) => {
+const [countries, options] = await Promise.all([load("map.json"), load("api/options")]).catch((error) => {
   $("place").textContent = "The page could not load its data. Try again in a moment.";
   throw error;
 });
 const url = new URLSearchParams(location.search);
 const state = {
-  view: byChoice(url.get("view"), Object.keys(map.views)),
+  view: byChoice(url.get("view"), Object.keys(AREAS)),
   cloud: byChoice(url.get("compare"), CLOUD_CHOICES),
   sort: byChoice(url.get("sort"), [...SORTS, "Distance"]),
   chosen: url.get("place"),
@@ -59,8 +61,7 @@ function distanceToUsers() {
 }
 
 function element(tag, attributes = {}, ...children) {
-  const svg = ["svg", "path", "circle", "g", "text", "title"].includes(tag);
-  const node = svg ? document.createElementNS("http://www.w3.org/2000/svg", tag) : document.createElement(tag);
+  const node = document.createElement(tag);
   for (const [name, value] of Object.entries(attributes)) node.setAttribute(name, value);
   node.append(...children);
   return node;
@@ -77,8 +78,8 @@ function fillSelect(select, items, ...wanted) {
 function fillProvider(region, type) {
   const [usualRegion, usualType] = DEFAULTS[$("provider").value];
   const { regions, server_types } = options.providers[$("provider").value];
-  fillSelect($("region"), regions.map((r) => [r.region, `${r.name} (${r.region})`]), usualRegion, region);
-  fillSelect($("type"), server_types.map((t) => [t.name, `${t.name}, ${t.vcpus} vCPU, ${t.memory_gb} GB`]), usualType, type);
+  fillSelect($("region"), regions.map((r) => [r.region, `${r.name}, ${r.region}`]), usualRegion, region);
+  fillSelect($("type"), server_types.map((t) => [t.name, `${t.name} (${t.vcpus} vCPU, ${t.memory_gb} GB)`]), usualType, type);
 }
 
 function setUpForm() {
@@ -86,7 +87,7 @@ function setUpForm() {
   fillProvider(url.get("region"), url.get("type"));
   fillSelect($("users"), [["", "Not specified"], ...[...cities.keys()].sort().map((c) => [c, c])], url.get("users"));
   for (const id of ["count", "cpu", "hours"]) if (url.has(id)) $(id).value = url.get(id);
-  $("more-options").open = url.has("cpu") || url.has("hours");
+  $("more-options").open = ["users", "cpu", "hours"].some((id) => url.has(id));
   $("eu").checked = url.has("eu");
 
   $("workload").addEventListener("submit", (event) => event.preventDefault());
@@ -109,6 +110,7 @@ function choices(id, values) {
         choices(id, values);
         if (id === "input") return changeInput();
         $(id).children[values.indexOf(value)].focus();
+        if (id === "view") map.goTo(value);
         choose(null);
       });
       return button;
@@ -175,6 +177,7 @@ async function calculate() {
     result = await (usesPlan() ? comparePlan : compareServers)(request.signal);
   } catch (error) {
     if (error.name === "AbortError") return;
+    $("kind").textContent = "Something is wrong";
     $("headline").textContent = "That could not be calculated";
     $("place").textContent = error.message;
     return;
@@ -196,6 +199,7 @@ function compareServers(signal) {
 
 function choose(place) {
   state.chosen = place;
+  if (!place) $("list").scrollTop = 0;
   if (result) draw();
 }
 
@@ -205,30 +209,27 @@ const inCloud = (p) =>
 function draw() {
   saveToAddress();
   const today = result.current;
-  const visible = map.views[state.view].places;
-  const candidates = result.places.filter(
-    (p) =>
-      key(p) in visible &&
-      (usesPlan() || cost(p) !== null) &&
-      inCloud(p) &&
-      (!$("eu").checked || isEU(p.country)),
+  const matching = result.places.filter(
+    (p) => (usesPlan() || cost(p) !== null) && inCloud(p) && (!$("eu").checked || isEU(p.country)),
   );
+  const inside = (p) => inArea(locations.get(key(p)), state.view);
   const distance = distanceToUsers();
   if (!distance && state.sort === "Distance") state.sort = SORTS[0];
   choices("sort", distance ? [...SORTS, "Distance"] : SORTS);
-  const { ranked, stay } = rank(today, candidates, state.sort, distance);
+  const { ranked, stay } = rank(today, matching.filter(inside), state.sort, distance);
   ranking = ranked;
   const chosen = ranked.find((p) => key(p) === state.chosen);
   const shown = chosen ?? ranked[0];
   drawVerdict(today, shown, !chosen, stay);
   drawList(today, ranked, shown);
-  drawMap(today, ranked, shown);
+  drawMap(today, ranked, matching.filter((p) => !inside(p)), shown);
 }
 
 // ---------- Answer ----------
 
 function drawVerdict(today, place, isAdvice, stay) {
   if (!place) {
+    $("kind").textContent = "Nothing to compare with";
     $("headline").textContent = "No other place matches";
     $("place").textContent = "Try another cloud or area.";
     for (const id of ["carbon-change", "carbon-note", "cost-change", "cost-note", "comment"]) $(id).textContent = "";
@@ -236,8 +237,10 @@ function drawVerdict(today, place, isAdvice, stay) {
   }
   const type = usesPlan() ? "" : `, ${Object.values(place.instance_types)[0]}`;
   const where = `${CLOUDS[place.provider]} ${place.region}${type}`;
-  $("headline").textContent = !isAdvice ? place.name : stay ? `Stay in ${today.name}` : `Move to ${place.name}`;
-  $("place").textContent = isAdvice && stay ? `Closest alternative: ${place.name}, ${where}` : where;
+  const country = nameOf.of(place.country);
+  $("kind").textContent = !isAdvice ? "The place you chose" : stay ? "You are already in the best place" : "Best place for you";
+  $("headline").textContent = isAdvice && stay ? `Stay in ${today.name}` : `${place.name}, ${country}`;
+  $("place").textContent = isAdvice && stay ? `Next best: ${place.name}, ${country}, ${where}` : where;
 
   const distance = distanceToUsers();
   if (distance) $("place").textContent += `, ${far(distance(place))} from ${$("users").value}`;
@@ -262,10 +265,30 @@ function drawVerdict(today, place, isAdvice, stay) {
 }
 
 function change(id, value, format, smallest, note) {
-  const none = Math.abs(value) < smallest;
-  $(`${id}-change`).textContent = none ? "No change" : `${value < 0 ? "-" : "+"}${format(Math.abs(value))}`;
-  $(`${id}-change`).className = none ? "" : value < 0 ? "better" : "worse";
+  const text = (v) => (Math.abs(v) < smallest ? "No change" : `${v < 0 ? "-" : "+"}${format(Math.abs(v))}`);
+  $(`${id}-change`).className = Math.abs(value) < smallest ? "" : value < 0 ? "better" : "worse";
   $(`${id}-note`).textContent = note;
+  count($(`${id}-change`), value, text);
+}
+
+// Runs the number to its new value, so that it is clear what changed
+const calm = matchMedia("(prefers-reduced-motion: reduce)");
+const counting = new WeakMap();
+function count(node, value, text) {
+  const { shown = value, frame } = counting.get(node) ?? {};
+  cancelAnimationFrame(frame);
+  if (calm.matches || document.hidden || shown === value) {
+    node.textContent = text(value);
+    return counting.set(node, { shown: value });
+  }
+  const begun = performance.now();
+  const step = (now) => {
+    const t = Math.min(1, Math.max(0, now - begun) / 400);
+    const current = t === 1 ? value : shown + (value - shown) * (1 - (1 - t) ** 3);
+    node.textContent = text(current);
+    counting.set(node, { shown: current, frame: t < 1 ? requestAnimationFrame(step) : 0 });
+  };
+  step(begun);
 }
 
 const far = (km) => `${Math.round(km).toLocaleString("en")} km`;
@@ -275,6 +298,7 @@ function drawList(today, ranked, chosen) {
   const most = Math.max(...[today, ...ranked].map(carbon));
   const scroll = $("list").scrollTop;
   const distance = distanceToUsers();
+  const before = new Map([...$("list").children].map((row) => [row.dataset.key, row.getBoundingClientRect().top]));
   $("list").replaceChildren(
     ...[today, ...ranked].map((p) => {
       const isToday = p === today;
@@ -292,93 +316,51 @@ function drawList(today, ranked, chosen) {
         element("i", { style: `width:${Math.max(2, (carbon(p) / most) * 100)}%;background:${colour(p.grid_intensity_gco2_per_kwh)}` }),
       );
       if (!isToday) button.addEventListener("click", () => choose(key(p)));
-      return element("li", {}, button);
+      return element("li", { "data-key": key(p) }, button);
     }),
   );
   $("list").scrollTop = scroll;
+  if (calm.matches) return;
+  for (const row of $("list").children) {
+    const moved = (before.get(row.dataset.key) ?? NaN) - row.getBoundingClientRect().top;
+    if (moved && Math.abs(moved) < 1000) row.animate({ transform: [`translateY(${moved}px)`, "none"] }, { duration: 300, easing: "ease-out" });
+  }
 }
 
 // ---------- Map ----------
 
-function drawMap(today, ranked, chosen) {
-  const view = map.views[state.view];
-  const frame = $("map").getBoundingClientRect();
-  const scale = Math[view.fill ? "max" : "min"](frame.width / map.width, frame.height / map.height) || 1;
-  const px = 1 / scale; // one pixel on the screen, in map units
-  $("map").setAttribute("viewBox", `0 0 ${map.width} ${map.height}`);
-  $("map").setAttribute("preserveAspectRatio", view.fill ? "xMidYMid slice" : "xMidYMid meet");
+const nameOf = new Intl.DisplayNames("en", { type: "region" });
+// The US has many grids, so one colour for the country would mislead
+const gridOf = (country) => (country === "US" ? undefined : options.country_intensity[country]);
 
-  const land = view.land.map(([country, d]) => {
-    // The US has many grids, so one colour for the country would mislead
-    const known = country in options.country_intensity && country !== "US";
-    const fill = known ? colour(options.country_intensity[country]) : "var(--land)";
-    return element("path", { class: "country", d, fill, "fill-opacity": known ? 0.62 : 1 });
-  });
+const map = createMap($("map"), {
+  countries,
+  colourOf: (country) => gridOf(country) && colour(gridOf(country)),
+  describe: ({ code, name }) =>
+    code === "US" ? `${name}: many grids, see the dots` : gridOf(code) ? `${name}: ${Math.round(gridOf(code))} g/kWh` : `${name}: no data`,
+  choose(place) {
+    if (!inArea(locations.get(key(place)), state.view)) {
+      state.view = "World";
+      choices("view", Object.keys(AREAS));
+    }
+    choose(key(place));
+    $("list").querySelector("[aria-current=true]")?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  },
+});
 
-  const at = (p) => p && view.places[key(p)];
-  const [from, to] = [at(today), at(chosen)];
-  const route = [];
-  if (from && to) {
-    const bend = [(from[0] + to[0]) / 2 + (to[1] - from[1]) * 0.18, (from[1] + to[1]) / 2 - (to[0] - from[0]) * 0.18];
-    const d = `M${from}Q${bend} ${to}`;
-    route.push(
-      element("path", { d, fill: "none", stroke: "var(--page)", "stroke-width": 7 * px }),
-      element("path", { d, fill: "none", stroke: "var(--ink)", "stroke-width": 3 * px, "stroke-dasharray": `${px} ${7 * px}`, "stroke-linecap": "round" }),
-    );
-  }
-
-  const names = [];
-  for (const [place, text] of [[today, `${today.name}, today`], [chosen, chosen?.name]]) {
-    const spot = at(place);
-    if (!spot) continue;
-    const left = spot[0] > map.width * 0.75;
-    names.push(
-      element("text", {
-        class: "name", x: spot[0] + (left ? -23 : 23) * px, y: spot[1] + 5 * px,
-        "text-anchor": left ? "end" : "start", "font-size": 15 * px, "stroke-width": 5 * px,
-      }, text),
-    );
-  }
-  $("map").replaceChildren(...land, ...route, ...groups(today, ranked, chosen, at, 20 * px).reverse().map((g) => pin(g, today, chosen, px)), ...names);
-}
-
-// Regions too close to tell apart share a pin, led by the best ranked
-function groups(today, ranked, chosen, at, distance) {
-  const found = [];
-  for (const place of new Set([chosen, today, ...ranked])) {
-    const spot = at(place);
-    if (!spot) continue;
-    const near = place !== today && found.find((g) => g.places[0] !== today && Math.hypot(g.x - spot[0], g.y - spot[1]) < distance);
-    if (near) near.places.push(place);
-    else found.push({ x: spot[0], y: spot[1], places: [place] });
-  }
-  return found;
-}
-
-function pin({ x, y, places }, today, chosen, px) {
-  const [best] = places;
-  const special = best === today || best === chosen;
-  const radius = (special ? 15 : places.length > 1 ? 12 : 9) * px;
-  const grid = best.grid_intensity_gco2_per_kwh;
-  const node = element(
-    "g",
-    { class: "pin" },
-    element("title", {}, places.map((p) => `${p.name}, ${CLOUDS[p.provider]}`).join("\n")),
-    element("circle", { cx: x, cy: y, r: radius, fill: best === today ? "var(--ink)" : colour(grid), stroke: special ? "var(--page)" : "#fff", "stroke-width": 2.5 * px }),
-  );
-  if (best === chosen) {
-    node.append(element("circle", { cx: x, cy: y, r: radius + 3 * px, fill: "none", stroke: "var(--ink)", "stroke-width": 2.5 * px }));
-  } else if (places.length > 1) {
-    const dark = grid > 120 && grid < 330;
-    node.append(element("text", { x, y: y + 4.5 * px, "font-size": 13 * px, fill: dark ? "#17201c" : "#fff" }, String(places.length)));
-  }
-  if (best !== today) {
-    node.addEventListener("click", () => {
-      choose(key(best));
-      $("list").querySelector("[aria-current=true]")?.scrollIntoView({ block: "nearest" });
-    });
-  }
-  return node;
+function drawMap(today, ranked, others, shown) {
+  const spot = (place, role) => {
+    const { lat, lon } = locations.get(key(place));
+    const grid = place.grid_intensity_gco2_per_kwh;
+    const label = `${place.name}, ${CLOUDS[place.provider]}: ${kilos(carbon(place))}, ${cost(place) === null ? "no price" : dollars(cost(place))}`;
+    return { place, role, lat, lon, label, name: place.name, colour: colour(grid), dark: grid <= 120 || grid >= 330 };
+  };
+  map.show([
+    ...(shown ? [spot(shown, "chosen")] : []),
+    spot(today, "today"),
+    ...ranked.filter((p) => p !== shown).map((p) => spot(p)),
+    ...others.map((p) => ({ ...spot(p), faded: true })),
+  ]);
 }
 
 // ---------- Start ----------
@@ -386,7 +368,11 @@ function pin({ x, y, places }, today, chosen, px) {
 setUpForm();
 choices("input", INPUTS);
 $("plan-file").addEventListener("change", (event) => event.target.files[0] && openPlan(event.target.files[0]));
-choices("view", Object.keys(map.views));
+choices("view", Object.keys(AREAS));
+map.goTo(state.view);
+$("zoom-in").addEventListener("click", () => map.zoom(1.8));
+$("zoom-out").addEventListener("click", () => map.zoom(1 / 1.8));
+$("zoom-reset").addEventListener("click", () => map.goTo(state.view));
 choices("cloud", CLOUD_CHOICES);
 $("ramp").style.background = `linear-gradient(90deg, ${[0, 120, 260, 420, 700].map((g) => `${colour(g)} ${g / 7}%`)})`;
 const grid = options.grid_data;
@@ -428,5 +414,4 @@ copyButton("copy-ai", () =>
     link: location.href,
   }),
 );
-new ResizeObserver(() => result && draw()).observe($("map"));
 calculate();

@@ -1,6 +1,5 @@
 """Tests for the web app."""
 
-import json
 from copy import deepcopy
 
 import pytest
@@ -9,7 +8,7 @@ from fastapi.testclient import TestClient
 from carbonshift.core.data.region_locations import REGION_LOCATIONS
 from carbonshift.core.data.region_zones import REGION_ZONES
 from carbonshift.parsers.terraform import PLAN_FIELDS
-from carbonshift.web.app import STATIC, app
+from carbonshift.web.app import app
 from tests.conftest import (
     SAMPLE_AZURE_TERRAFORM_JSON,
     SAMPLE_GCP_TERRAFORM_JSON,
@@ -94,11 +93,15 @@ def test_bad_plans_are_refused(body, status):
     assert client.post("/api/compare-plan", content=body).status_code == status
 
 
-def test_every_region_is_on_the_map():
-    world = json.loads((STATIC / "map.json").read_text())["views"]["World"]["places"]
+def test_every_region_has_a_location():
     for provider, regions in REGION_ZONES.items():
         assert REGION_LOCATIONS[provider].keys() == regions.keys()
-        assert {f"{provider}/{region}" for region in regions} <= world.keys()
+
+
+def test_the_map_is_compressed():
+    answer = client.get("/map.json", headers={"Accept-Encoding": "gzip"})
+    assert answer.headers["content-encoding"] == "gzip"
+    assert {"SE", "US", "NZ"} <= {country["code"] for country in answer.json()}
 
 
 def test_page_has_security_headers():

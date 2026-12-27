@@ -4,9 +4,11 @@ import { test } from "node:test";
 
 // The package has no package.json, so load the module by its text
 const source = await readFile(new URL("../../src/carbonshift/web/static/logic.js", import.meta.url), "utf8");
+const geoSource = await readFile(new URL("../../src/carbonshift/web/static/geo.js", import.meta.url), "utf8");
+const { AREAS, HEIGHT, WIDTH, groups, inArea, kilometres, project } = await import(`data:text/javascript,${encodeURIComponent(geoSource)}`);
 const planSource = await readFile(new URL("../../src/carbonshift/web/static/plan.js", import.meta.url), "utf8");
 const { strip } = await import(`data:text/javascript,${encodeURIComponent(planSource)}`);
-const { asText, byChoice, colour, isEU, kilometres, kilos, rank } = await import(`data:text/javascript,${encodeURIComponent(source)}`);
+const { asText, byChoice, colour, isEU, kilos, rank } = await import(`data:text/javascript,${encodeURIComponent(source)}`);
 
 const place = (name, carbon, cost) => ({ name, total_carbon_kg_per_month: carbon, cost_usd_per_month: cost });
 const names = (answer) => answer.ranked.map((p) => p.name);
@@ -101,4 +103,22 @@ test("a state file works too, without its secrets", () => {
 
 test("other files get an explanation", () => {
   for (const text of ["not json", "[]", "null", "{}"]) assert.throws(() => strip(text, FIELDS), /terraform show/);
+});
+
+test("every region is on the map and in an area", async () => {
+  const regions = JSON.parse(await readFile(new URL("../../src/carbonshift/core/data/region_locations.json", import.meta.url)));
+  for (const place of Object.values(regions).flatMap((r) => Object.values(r))) {
+    const [x, y] = project(place.lat, place.lon);
+    assert.ok(x > 0 && x < WIDTH && y > 0 && y < HEIGHT, place.name);
+    assert.ok(inArea(place, "World"), place.name);
+  }
+  assert.ok(inArea(regions.aws["eu-north-1"], "Europe"));
+  assert.ok(!inArea(regions.aws["us-east-1"], "Europe"));
+  assert.ok(Object.keys(AREAS).includes("Americas"));
+});
+
+test("close places share a dot, but never with today", () => {
+  const at = (x, extra) => ({ x, y: 0, ...extra });
+  assert.deepEqual(groups([at(0), at(10), at(100)], 20).map((g) => g.length), [2, 1]);
+  assert.deepEqual(groups([at(0, { alone: true }), at(10)], 20).map((g) => g.length), [1, 1]);
 });

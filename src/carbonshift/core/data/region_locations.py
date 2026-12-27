@@ -1,6 +1,7 @@
 """City or area and approximate coordinates of each cloud region.
 
-Coordinates come from the Green Software Foundation region table, completed by hand.
+Coordinates come from the Green Software Foundation region table, completed
+and corrected by hand.
 They place a region on a map, not a building.
 """
 
