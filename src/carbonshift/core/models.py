@@ -84,6 +84,8 @@ class CarbonEstimate(BaseModel):
 
     # For display
     total_carbon_kg_per_month: float = 0.0
+    low_carbon_kg_per_month: float = 0.0
+    high_carbon_kg_per_month: float = 0.0
 
     # Data center overhead and grid info
     pue: float = 1.0
@@ -117,6 +119,8 @@ class ScanResult(BaseModel):
 
     resources: list[CarbonEstimate] = Field(default_factory=list)
     total_carbon_kg_per_month: float = 0.0
+    low_carbon_kg_per_month: float = 0.0
+    high_carbon_kg_per_month: float = 0.0
     total_operational_kwh_per_month: float = 0.0
     total_estimated_cost_usd: float | None = None
     resource_count: int = 0

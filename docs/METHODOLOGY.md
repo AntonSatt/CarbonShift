@@ -222,7 +222,16 @@ These are estimates, not exact measurements. Cloud providers don't expose per-in
 5. **Networking energy is highly uncertain** — estimates span four orders of magnitude in the literature
 6. **PUE is an average** for a region or a whole provider, individual data centers vary
 7. **Grid intensity is typically annual average** — actual intensity can vary 10x within a single day
-8. **No confidence intervals** — all estimates are point values, not ranges
+8. **The range is an assumption**, not a statistical confidence interval (see below)
+
+### The range
+
+Every total comes with a low and a high value:
+
+- **CPU utilization:** 10% to 90% when it is unknown. If you state it, this part of the range disappears.
+- **Embodied emissions:** 50% lower or higher, since manufacturing data for servers is rough.
+
+The grid, PUE and power model are not part of the range. The same guess applies to every region, so two overlapping ranges can still have a clear winner: the workload is the same in both places.
 
 **Our goal:** Be directionally correct — accurate enough to compare regions, identify high-impact optimizations, and track trends over time. Not to produce audit-grade numbers.
 

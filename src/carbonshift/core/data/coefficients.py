@@ -36,6 +36,12 @@ MEMORY_KWH_PER_GB_HOUR = 0.000392
 # Default CPU utilization when actual utilization is unknown
 DEFAULT_CPU_UTILIZATION = 0.50
 
+# Range around an estimate. These are our assumptions, not measurements:
+# an unknown server is somewhere between nearly idle and nearly full,
+# and manufacturing data for servers is rough.
+UNKNOWN_CPU_UTILIZATION_RANGE = (0.10, 0.90)
+EMBODIED_UNCERTAINTY = 0.50
+
 # Embodied emissions
 EMBODIED_BASELINE_KG_CO2E = 1000.0  # kgCO2e for a minimal 1-CPU, 16GB server
 EMBODIED_LIFESPAN_YEARS = 4.0

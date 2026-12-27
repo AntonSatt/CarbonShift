@@ -192,3 +192,35 @@ class TestEmbodiedCarbon:
         )
         result = calculate_carbon(spec)
         assert result.embodied_carbon_g_per_month == 0
+
+
+class TestRange:
+    BASE = dict(
+        name="web",
+        resource_type=ResourceType.COMPUTE,
+        provider=CloudProvider.AWS,
+        region="eu-central-1",
+        vcpus=2,
+        memory_gb=4.0,
+    )
+
+    def test_estimate_lies_within_the_range(self):
+        result = calculate_carbon(ResourceSpec(**self.BASE))
+        assert result.low_carbon_kg_per_month < result.total_carbon_kg_per_month
+        assert result.total_carbon_kg_per_month < result.high_carbon_kg_per_month
+
+    def test_known_utilization_only_leaves_the_embodied_part(self):
+        result = calculate_carbon(ResourceSpec(**self.BASE, cpu_utilization=0.3))
+        width_g = (result.high_carbon_kg_per_month - result.low_carbon_kg_per_month) * 1000
+        assert width_g == pytest.approx(result.embodied_carbon_g_per_month, abs=0.2)
+
+    def test_storage_has_no_guess_and_no_range(self):
+        spec = ResourceSpec(
+            name="disk",
+            resource_type=ResourceType.STORAGE,
+            provider=CloudProvider.AWS,
+            region="eu-central-1",
+            storage_gb=1000,
+        )
+        result = calculate_carbon(spec)
+        assert result.low_carbon_kg_per_month == result.high_carbon_kg_per_month
