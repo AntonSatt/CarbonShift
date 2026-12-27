@@ -68,9 +68,9 @@ export function asText({ workload, today, places, users, distance, sources, link
   const row = (place, note = "") => {
     const cells = [
       `${place.name} (${place.provider} ${place.region})${note}`,
-      Object.values(place.instance_types)[0],
+      [...new Set(Object.values(place.instance_types))].join(", "),
       `${kilos(place.total_carbon_kg_per_month)} (${kilos(place.low_carbon_kg_per_month)} to ${kilos(place.high_carbon_kg_per_month)})`,
-      place.cost_usd_per_month === null ? "not sold there" : dollars(place.cost_usd_per_month),
+      place.cost_usd_per_month === null ? "no comparable price" : dollars(place.cost_usd_per_month),
     ];
     if (distance) cells.push(`${Math.round(distance(place))} km`);
     return `| ${cells.join(" | ")} |`;

@@ -3,11 +3,13 @@
 It stores nothing and calls no other service.
 """
 
+import json
 from collections.abc import Awaitable, Callable
 from pathlib import Path
 from typing import Annotated
 
 from fastapi import FastAPI, HTTPException, Query, Request, Response
+from fastapi.concurrency import run_in_threadpool
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
@@ -20,7 +22,10 @@ from carbonshift.core.data.server_prices import PRICE_SOURCES, hourly_price
 from carbonshift.core.models import Comparison, DataSource, PriceSource
 from carbonshift.core.servers import Server, to_resource
 from carbonshift.exceptions import CarbonShiftError
+from carbonshift.parsers.terraform import PLAN_FIELDS, parse_terraform_data
 
+MAX_PLAN_BYTES = 1_000_000
+MAX_PLAN_RESOURCES = 200
 STATIC = Path(__file__).parent / "static"
 SECURITY_HEADERS = {
     "Content-Security-Policy": (
@@ -56,10 +61,16 @@ class ProviderOptions(BaseModel):
 
 
 class Options(BaseModel):
+    plan_fields: list[str]
     providers: dict[str, ProviderOptions]
     country_intensity: dict[str, float]
     grid_data: DataSource
     server_prices: dict[str, PriceSource]
+
+
+class PlanComparison(BaseModel):
+    resource_count: int
+    comparison: Comparison
 
 
 @app.middleware("http")
@@ -80,6 +91,7 @@ def health() -> dict[str, str]:
 def options() -> Options:
     """What can be chosen, and the electricity of each country for the map."""
     return Options(
+        plan_fields=PLAN_FIELDS,
         providers={
             provider: ProviderOptions(
                 regions=[
@@ -105,6 +117,35 @@ def compare(server: Annotated[Server, Query()]) -> Comparison:
     """The same servers in every other region."""
     try:
         return compare_places([to_resource(server)], all_places())
+    except CarbonShiftError as error:
+        raise HTTPException(status_code=400, detail=str(error)) from error
+
+
+@app.post("/api/compare-plan")
+async def compare_plan(request: Request) -> PlanComparison:
+    """The resources of a Terraform plan, already stripped by the page, in every region."""
+    body = bytearray()
+    async for chunk in request.stream():
+        body += chunk
+        if len(body) > MAX_PLAN_BYTES:
+            raise HTTPException(status_code=413, detail="The plan is too large.")
+    try:
+        resources = parse_terraform_data(json.loads(body))
+    except (CarbonShiftError, ValueError, TypeError, AttributeError, RecursionError) as error:
+        raise HTTPException(status_code=400, detail="The plan could not be read.") from error
+    if not resources:
+        raise HTTPException(
+            status_code=400, detail="The plan has no AWS, Azure or Google resource that we know."
+        )
+    if len(resources) > MAX_PLAN_RESOURCES:
+        raise HTTPException(
+            status_code=413, detail=f"At most {MAX_PLAN_RESOURCES} resources. Use the command line."
+        )
+    try:
+        return PlanComparison(
+            resource_count=len(resources),
+            comparison=await run_in_threadpool(compare_places, resources, all_places()),
+        )
     except CarbonShiftError as error:
         raise HTTPException(status_code=400, detail=str(error)) from error
 

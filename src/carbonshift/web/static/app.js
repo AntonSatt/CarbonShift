@@ -1,9 +1,11 @@
 import { asText, byChoice, colour, dollars, isEU, kilometres, kilos, rank } from "./logic.js";
+import { strip } from "./plan.js";
 
 const $ = (id) => document.getElementById(id);
 const CLOUDS = { aws: "AWS", azure: "Azure", gcp: "Google" };
 const CLOUD_CHOICES = ["All", ...Object.values(CLOUDS)];
 const SORTS = ["Balanced", "Carbon", "Cost"];
+const INPUTS = ["Servers", "Terraform plan"];
 const SMALL_CARBON_KG = 5;
 const DEFAULTS = {
   aws: ["eu-central-1", "m5.large"],
@@ -21,7 +23,9 @@ const state = {
   cloud: byChoice(url.get("compare"), CLOUD_CHOICES),
   sort: byChoice(url.get("sort"), [...SORTS, "Distance"]),
   chosen: url.get("place"),
+  input: INPUTS[0],
 };
+let plan; // the stripped Terraform plan and what the file is called
 let ranking = []; // the places in the list, best first
 let result; // the latest answer from the engine
 let request; // the one in progress, so that an older answer never replaces a newer one
@@ -102,6 +106,7 @@ function choices(id, values) {
       button.addEventListener("click", () => {
         state[id] = value;
         choices(id, values);
+        if (id === "input") return changeInput();
         $(id).children[values.indexOf(value)].focus();
         choose(null);
       });
@@ -124,10 +129,45 @@ function saveToAddress() {
   history.replaceState(null, "", `?${query}`);
 }
 
+// ---------- Terraform plan ----------
+
+const usesPlan = () => state.input === INPUTS[1];
+
+function changeInput() {
+  state.chosen = null;
+  $("plan").hidden = !usesPlan();
+  $("workload").hidden = usesPlan();
+  $("copy").hidden = usesPlan(); // the plan is not in the address
+  if (!usesPlan() || plan) calculate();
+}
+
+async function openPlan(file) {
+  try {
+    plan = { name: file.name, ...strip(await file.text(), options.plan_fields) };
+  } catch (error) {
+    plan = undefined;
+    $("plan-status").textContent = error.message;
+    return;
+  }
+  state.chosen = null;
+  $("plan-status").textContent = `${file.name}: calculating`;
+  calculate();
+}
+
+function planRequest(signal) {
+  const headers = { "Content-Type": "application/json" };
+  return load("api/compare-plan", { method: "POST", headers, body: JSON.stringify(plan.plan), signal }).then((answer) => {
+    const skipped = plan.addresses.length - answer.resource_count;
+    $("plan-status").textContent =
+      `${plan.name}: ${answer.resource_count} resources` + (skipped > 0 ? `, ${skipped} without own emissions or not supported` : "");
+    return answer.comparison;
+  });
+}
+
 // ---------- Calculation ----------
 
 async function calculate() {
-  if (!$("workload").checkValidity()) return;
+  if (!usesPlan() && !$("workload").checkValidity()) return;
   const query = new URLSearchParams({
     provider: $("provider").value,
     region: $("region").value,
@@ -140,7 +180,8 @@ async function calculate() {
   request?.abort();
   request = new AbortController();
   try {
-    result = await load(`api/compare?${query}`, { signal: request.signal });
+    const { signal } = request;
+    result = await (usesPlan() ? planRequest(signal) : load(`api/compare?${query}`, { signal }));
   } catch (error) {
     if (error.name === "AbortError") return;
     $("headline").textContent = "That could not be calculated";
@@ -162,7 +203,7 @@ function draw() {
   const candidates = result.places.filter(
     (p) =>
       key(p) in visible &&
-      cost(p) !== null &&
+      (usesPlan() || cost(p) !== null) &&
       (state.cloud === "All" || CLOUDS[p.provider] === state.cloud) &&
       (!$("eu").checked || isEU(p.country)),
   );
@@ -186,8 +227,8 @@ function drawVerdict(today, place, isAdvice, stay) {
     for (const id of ["carbon-change", "carbon-note", "cost-change", "cost-note", "comment"]) $(id).textContent = "";
     return;
   }
-  const type = Object.values(place.instance_types)[0];
-  const where = `${CLOUDS[place.provider]} ${place.region}, ${type}`;
+  const type = usesPlan() ? "" : `, ${Object.values(place.instance_types)[0]}`;
+  const where = `${CLOUDS[place.provider]} ${place.region}${type}`;
   $("headline").textContent = !isAdvice ? place.name : stay ? `Stay in ${today.name}` : `Move to ${place.name}`;
   $("place").textContent = isAdvice && stay ? `Closest alternative: ${place.name}, ${where}` : where;
 
@@ -197,16 +238,18 @@ function drawVerdict(today, place, isAdvice, stay) {
   const less = -place.saved_carbon_percent;
   change("carbon", -place.saved_carbon_kg, kilos, 0.05, `CO2e a month, ${Math.abs(Math.round(less))}% ${less > 0 ? "more" : "less"}`);
   if (place.saved_cost_usd === null) {
-    $("cost-change").textContent = dollars(cost(place));
+    $("cost-change").textContent = cost(place) === null ? "Unknown cost" : dollars(cost(place));
     $("cost-change").className = "";
-    $("cost-note").textContent = `a month. ${$("type").value} is not sold in ${today.name}.`;
+    $("cost-note").textContent = usesPlan()
+      ? `No comparable price for ${place.no_price_for.length} of the resources`
+      : `a month. ${$("type").value} is not sold in ${today.name}.`;
   } else {
     change("cost", -place.saved_cost_usd, dollars, 1, "a month");
   }
-  $("comment").textContent =
+  $("comment").textContent = (usesPlan() ? "Buckets, functions and traffic count with typical amounts. " : "") + (
     Math.abs(place.saved_carbon_kg) < SMALL_CARBON_KG
       ? "The carbon difference is small. Let cost and distance to your users decide."
-      : `Emits ${kilos(carbon(place))} a month (${kilos(place.low_carbon_kg_per_month)} to ${kilos(place.high_carbon_kg_per_month)}), ${kilos(carbon(today))} today.`;
+      : `Emits ${kilos(carbon(place))} a month (${kilos(place.low_carbon_kg_per_month)} to ${kilos(place.high_carbon_kg_per_month)}), ${kilos(carbon(today))} today.`);
 }
 
 function change(id, value, format, smallest, note) {
@@ -332,6 +375,8 @@ function pin({ x, y, places }, today, chosen, px) {
 // ---------- Start ----------
 
 setUpForm();
+choices("input", INPUTS);
+$("plan-file").addEventListener("change", (event) => event.target.files[0] && openPlan(event.target.files[0]));
 choices("view", Object.keys(map.views));
 choices("cloud", CLOUD_CHOICES);
 $("ramp").style.background = `linear-gradient(90deg, ${[0, 120, 260, 420, 700].map((g) => `${colour(g)} ${g / 7}%`)})`;
@@ -350,18 +395,21 @@ $("show-all").addEventListener("click", () => {
 function copyButton(id, text) {
   const label = $(id).textContent;
   $(id).addEventListener("click", async () => {
-    await navigator.clipboard.writeText(text()).then(
-      () => ($(id).textContent = "Copied"),
-      () => ($(id).textContent = "Copying was blocked"),
-    );
+    try {
+      await navigator.clipboard.writeText(text());
+      $(id).textContent = "Copied";
+    } catch {
+      $(id).textContent = "Copying was blocked";
+    }
     setTimeout(() => ($(id).textContent = label), 2500);
   });
 }
 copyButton("copy", () => location.href);
 copyButton("copy-ai", () =>
   asText({
-    workload:
-      `${$("count").value} x ${$("type").value} on ${CLOUDS[$("provider").value]}, ${$("hours").value || 730} hours a month, ` +
+    workload: usesPlan()
+      ? `the Terraform plan ${plan.name}, with these types: ${Object.values(result.current.instance_types).join(", ")}`
+      : `${$("count").value} x ${$("type").value} on ${CLOUDS[$("provider").value]}, ${$("hours").value || 730} hours a month, ` +
       `CPU load ${$("cpu").value ? `${$("cpu").value}%` : "unknown"}. Ranked by: ${state.sort.toLowerCase()}`,
     today: result.current,
     places: ranking,

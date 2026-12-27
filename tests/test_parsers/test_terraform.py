@@ -1,12 +1,17 @@
 """Tests for the Terraform parser."""
 
+import re
 from pathlib import Path
 
 import pytest
 
 from carbonshift.core.models import CloudProvider, ResourceType
 from carbonshift.exceptions import ParseError
-from carbonshift.parsers.terraform import parse_terraform_json
+from carbonshift.parsers.terraform import (
+    PLAN_FIELDS,
+    parse_terraform_data,
+    parse_terraform_json,
+)
 
 
 class TestParseShowJson:
@@ -123,3 +128,62 @@ class TestParseErrors:
         unknown.write_text('{"something": "else"}')
         with pytest.raises(ParseError, match="Unrecognized"):
             parse_terraform_json(unknown)
+
+
+class TestRealPlans:
+    """Plans as Terraform writes them, with nulls, variables and data sources."""
+
+    PLAN = {
+        "format_version": "1.2",
+        "variables": {"region": {"value": "eu-north-1"}},
+        "planned_values": {
+            "root_module": {
+                "resources": [
+                    {
+                        "address": "aws_instance.web",
+                        "mode": "managed",
+                        "type": "aws_instance",
+                        "values": {
+                            "instance_type": "m5.large",
+                            "tags": None,
+                            "availability_zone": None,
+                            "root_block_device": [{"volume_size": None}],
+                        },
+                    },
+                    {
+                        "address": "data.aws_instance.old",
+                        "mode": "data",
+                        "type": "aws_instance",
+                        "values": {"instance_type": "m5.large"},
+                    },
+                ]
+            }
+        },
+        "configuration": {
+            "provider_config": {"aws": {"expressions": {"region": {"references": ["var.region"]}}}}
+        },
+    }
+
+    def test_nulls_variables_and_data_sources(self):
+        [web] = parse_terraform_data(self.PLAN)
+        assert web.region == "eu-north-1"
+        assert web.instance_type == "m5.large"
+
+    def test_other_json_is_refused(self):
+        for data in ([], {}, "text", None):
+            with pytest.raises(ParseError):
+                parse_terraform_data(data)
+
+
+def test_plan_fields_cover_everything_the_providers_read():
+    """A field that is missing here would be stripped by the web app without notice."""
+    names = {
+        "bucket", "cluster", "cluster_id", "comment", "container", "display_name", "function_name",
+        "id", "identifier", "name", "Name", "node_group_name", "service_name", "tags",
+    }  # fmt: skip
+    providers = Path(__file__).parents[2] / "src/carbonshift/core/providers"
+    read = set()
+    for file in providers.glob("*.py"):
+        read |= set(re.findall(r'\.get\(\s*"([a-zA-Z]\w*)"', file.read_text()))
+    assert read - names <= set(PLAN_FIELDS)
+    assert not names & set(PLAN_FIELDS)

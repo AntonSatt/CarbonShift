@@ -53,6 +53,15 @@ details[open] { display: flex; flex-wrap: wrap; gap: 0 12px; }
 details > div { display: flex; gap: 12px; }
 details label { width: 120px; }
 
+.source { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; padding: 0 20px 14px; }
+#plan:not([hidden]) { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; font-size: 15px; }
+#plan p { width: 100%; margin: 0; font-size: 14px; color: var(--dim); }
+#plan code { font-size: 14px; }
+.file { display: flex; align-items: center; height: 44px; padding: 0 16px; font-size: 15px; font-weight: 500; color: var(--page); background: var(--better); border-radius: 8px; cursor: pointer; }
+.file input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.file:focus-within { outline: 3px solid var(--better); outline-offset: 2px; }
+form[hidden] { display: none; }
+
 /* Groups of choices */
 .choices { display: flex; width: fit-content; padding: 3px; background: var(--page); border: 1px solid var(--line); border-radius: 8px; }
 .choices button {
