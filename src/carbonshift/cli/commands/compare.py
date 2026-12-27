@@ -7,8 +7,8 @@ import typer
 from rich.console import Console
 from rich.table import Table
 
-from carbonshift.core.calculators.carbon import calculate_carbon, get_grid_intensity
-from carbonshift.core.models import RegionComparison
+from carbonshift.cli.output import savings_style
+from carbonshift.core.compare import all_places, compare_places
 from carbonshift.exceptions import CarbonShiftError
 from carbonshift.parsers.terraform import parse_terraform_json
 
@@ -34,6 +34,10 @@ def compare(
         str,
         typer.Option("--to", help="Target region to compare against."),
     ] = "",
+    format: Annotated[
+        str,
+        typer.Option("--format", "-f", help="Output format: table or json."),
+    ] = "table",
 ) -> None:
     """Compare carbon emissions of infrastructure across regions."""
     try:
@@ -46,60 +50,19 @@ def compare(
         console.print("[yellow]No supported resources found.[/yellow]")
         raise typer.Exit(code=0)
 
-    # Determine the current region from resources if not specified
-    if not from_region:
-        from_region = resources[0].region
-
-    # Determine provider from resources
     provider = resources[0].provider
+    from_region = from_region or resources[0].region
+    places = [(provider, to_region)] if to_region else all_places([provider])
 
-    # If no target region, show all available regions ranked by carbon
-    if to_region:
-        target_regions = [to_region]
-    else:
-        from carbonshift.core.data.grid_intensity import GRID_INTENSITY
+    try:
+        result = compare_places(resources, places, current=(provider, from_region))
+    except CarbonShiftError as e:
+        console.print(f"[red]Error:[/red] {e}")
+        raise typer.Exit(code=1) from e
 
-        region_data = GRID_INTENSITY.get(provider.value, {})
-        target_regions = sorted(region_data.keys(), key=lambda r: region_data[r])
-
-    # Calculate current emissions
-    current_total_kg = 0.0
-    for spec in resources:
-        try:
-            estimate = calculate_carbon(spec)
-            current_total_kg += estimate.total_carbon_kg_per_month
-        except CarbonShiftError:
-            pass
-
-    # Compare against target regions
-    comparisons: list[RegionComparison] = []
-    for region in target_regions:
-        try:
-            intensity = get_grid_intensity(provider, region)
-        except CarbonShiftError:
-            continue
-
-        region_total_kg = 0.0
-        for spec in resources:
-            moved_spec = spec.model_copy(update={"region": region})
-            try:
-                estimate = calculate_carbon(moved_spec)
-                region_total_kg += estimate.total_carbon_kg_per_month
-            except CarbonShiftError:
-                pass
-
-        savings_kg = current_total_kg - region_total_kg
-        savings_pct = (savings_kg / current_total_kg * 100) if current_total_kg > 0 else 0
-
-        comparisons.append(
-            RegionComparison(
-                region=region,
-                grid_intensity=intensity,
-                total_carbon_kg_per_month=region_total_kg,
-                savings_vs_current_kg=savings_kg,
-                savings_vs_current_pct=savings_pct,
-            )
-        )
+    if format == "json":
+        typer.echo(result.model_dump_json(indent=2))
+        return
 
     # Display
     table = Table(title=f"Region Comparison (current: {from_region})")
@@ -109,21 +72,15 @@ def compare(
     table.add_column("Savings (kg/mo)", justify="right")
     table.add_column("Savings (%)", justify="right")
 
-    for c in comparisons:
-        is_current = c.region == from_region
-        savings_style = (
-            "green"
-            if c.savings_vs_current_kg > 0
-            else ("red" if c.savings_vs_current_kg < 0 else "dim")
-        )
-        region_label = f"{c.region} (current)" if is_current else c.region
-
+    ranked = sorted([result.current, *result.places], key=lambda p: p.total_carbon_kg_per_month)
+    for p in ranked:
+        style = savings_style(p.saved_carbon_kg)
         table.add_row(
-            region_label,
-            f"{c.grid_intensity:.0f}",
-            f"{c.total_carbon_kg_per_month:.3f}",
-            f"[{savings_style}]{c.savings_vs_current_kg:+.3f}[/{savings_style}]",
-            f"[{savings_style}]{c.savings_vs_current_pct:+.1f}%[/{savings_style}]",
+            f"{p.region} (current)" if p is result.current else p.region,
+            f"{p.grid_intensity_gco2_per_kwh:.0f}",
+            f"{p.total_carbon_kg_per_month:.3f}",
+            f"[{style}]{p.saved_carbon_kg:+.3f}[/{style}]",
+            f"[{style}]{p.saved_carbon_percent:+.1f}%[/{style}]",
         )
 
     out = Console()

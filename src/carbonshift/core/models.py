@@ -1,11 +1,11 @@
 """Domain models for CarbonShift."""
 
-from enum import Enum
+from enum import StrEnum
 
 from pydantic import BaseModel, Field
 
 
-class ResourceType(str, Enum):
+class ResourceType(StrEnum):
     COMPUTE = "compute"
     STORAGE = "storage"
     DATABASE = "database"
@@ -13,12 +13,12 @@ class ResourceType(str, Enum):
     NETWORKING = "networking"
 
 
-class StorageType(str, Enum):
+class StorageType(StrEnum):
     HDD = "hdd"
     SSD = "ssd"
 
 
-class CloudProvider(str, Enum):
+class CloudProvider(StrEnum):
     AWS = "aws"
     GCP = "gcp"
     AZURE = "azure"
@@ -32,6 +32,7 @@ class ResourceSpec(BaseModel):
     provider: CloudProvider
     region: str
     terraform_type: str = ""
+    count: int = 1
 
     # Compute
     instance_type: str | None = None
@@ -104,16 +105,6 @@ class CostEstimate(BaseModel):
     source: str = "static"  # "static", "live", or "unsupported"
 
 
-class RegionComparison(BaseModel):
-    """Carbon estimate for a resource in a specific region."""
-
-    region: str
-    grid_intensity: float
-    total_carbon_kg_per_month: float
-    savings_vs_current_kg: float = 0.0
-    savings_vs_current_pct: float = 0.0
-
-
 class ScanResult(BaseModel):
     """Result of scanning an infrastructure definition."""
 
@@ -130,18 +121,33 @@ class ScanResult(BaseModel):
     grid_data: DataSource | None = None  # the static data set, also behind --live fallbacks
 
 
-class CrossCloudComparison(BaseModel):
-    """Comparison of emissions/cost for a single provider+region."""
+class PlaceEstimate(BaseModel):
+    """What the same resources emit and cost in one region of one cloud."""
 
     provider: CloudProvider
     region: str
+    country: str
+    grid_intensity_gco2_per_kwh: float
     total_carbon_kg_per_month: float
-    total_cost_usd_per_month: float | None = None
-    savings_carbon_kg: float = 0.0
-    savings_carbon_pct: float = 0.0
+    low_carbon_kg_per_month: float
+    high_carbon_kg_per_month: float
+    cost_usd_per_month: float | None = None  # None when any resource lacks a comparable price
+    no_price_for: list[str] = Field(default_factory=list)
+    instance_types: dict[str, str] = Field(default_factory=dict)
+    saved_carbon_kg: float = 0.0
+    saved_carbon_percent: float = 0.0
+    saved_cost_usd: float | None = None
 
 
-class DiffStatus(str, Enum):
+class Comparison(BaseModel):
+    """The current place and the alternatives, best first."""
+
+    current: PlaceEstimate
+    places: list[PlaceEstimate]
+    grid_data: DataSource
+
+
+class DiffStatus(StrEnum):
     ADDED = "added"
     REMOVED = "removed"
     CHANGED = "changed"

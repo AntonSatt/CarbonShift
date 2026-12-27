@@ -41,3 +41,12 @@ def test_crosscloud_no_resources(tmp_path: Path):
     )
     result = runner.invoke(app, ["crosscloud", "--terraform", str(empty)])
     assert result.exit_code == 0
+
+
+def test_json_output(sample_terraform_json: Path):
+    for command in ("crosscloud", "compare"):
+        result = runner.invoke(app, [command, "-t", str(sample_terraform_json), "-f", "json"])
+        assert result.exit_code == 0
+        answer = json.loads(result.stdout)
+        assert answer["places"]
+        assert answer["grid_data"]["url"].startswith("https://")
