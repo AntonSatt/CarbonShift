@@ -10,7 +10,7 @@ const CLOSEST = 30; // times the whole world
 const LEVELS = [0.35, 2]; // pixels per unit where the borders get more detail
 const REDRAW = 160; // milliseconds between drawings of the land while the map moves
 const MARGIN = 1.4; // the land is drawn larger than the frame, so that there is some to drag in
-const calm = matchMedia("(prefers-reduced-motion: reduce)");
+export const calm = matchMedia("(prefers-reduced-motion: reduce)");
 
 function svg(tag, attributes, ...children) {
   const node = document.createElementNS(SVG, tag);
@@ -24,6 +24,12 @@ function svg(tag, attributes, ...children) {
 export function createMap(frame, { countries, colourOf, describe, choose }) {
   const [canvas, layer, tip] = ["canvas", "svg", ".tip"].map((s) => frame.querySelector(s));
   const pen = canvas.getContext("2d");
+  Object.assign(canvas.style, {
+    position: "absolute",
+    inset: `${(1 - MARGIN) * 50}%`,
+    width: `${MARGIN * 100}%`,
+    height: `${MARGIN * 100}%`,
+  });
   const land = countries.map((c) => ({ ...c, shapes: c.paths.map((path) => new Path2D(path)) }));
 
   let size; // unknown until the frame has been measured
@@ -32,7 +38,7 @@ export function createMap(frame, { countries, colourOf, describe, choose }) {
   let touched = false; // moved by hand, so a new size must not move it back
   let flight = 0;
   let waiting = 0;
-  let dots = []; // what is on the screen now: groups of { place, x, y }
+  let dots = []; // what is on the screen now: groups of places, with x and y in pixels
   let places = []; // { place, at: [x, y] in units, role, faded, colour, name }
 
   // ---------- Camera ----------

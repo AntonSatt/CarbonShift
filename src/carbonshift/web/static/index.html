@@ -25,31 +25,31 @@
   <h1>Where should your servers run?</h1>
   <p>Say what you run today. The map shows where the same servers would emit less and cost less.</p>
   <div class="inputs">
-  <div class="choices" id="input" role="group" aria-label="What to compare"></div>
+    <div class="choices" id="input" role="group" aria-label="What to compare"></div>
 
-  <form id="workload">
-    <span>I run</span>
-    <input id="count" type="number" inputmode="numeric" min="1" max="100000" value="12" aria-label="Number of servers">
-    <select id="type" aria-label="Server type"></select>
-    <span>on</span>
-    <select id="provider" aria-label="Cloud today"></select>
-    <span>in</span>
-    <select id="region" aria-label="Region today"></select>
-    <details id="more-options">
-      <summary>More options</summary>
-      <div>
-        <label>My users are in<select id="users"></select></label>
-        <label>CPU load, %<input id="cpu" type="number" inputmode="numeric" min="0" max="100" placeholder="Unknown"></label>
-        <label>Hours a month<input id="hours" type="number" inputmode="numeric" min="1" max="744" value="730"></label>
-      </div>
-    </details>
-  </form>
+    <form id="workload">
+      <span>I run</span>
+      <input id="count" type="number" inputmode="numeric" min="1" max="100000" value="12" aria-label="Number of servers">
+      <select id="type" aria-label="Server type"></select>
+      <span>on</span>
+      <select id="provider" aria-label="Cloud today"></select>
+      <span>in</span>
+      <select id="region" aria-label="Region today"></select>
+      <details id="more-options">
+        <summary>More options</summary>
+        <div>
+          <label>My users are in<select id="users"></select></label>
+          <label>CPU load, %<input id="cpu" type="number" inputmode="numeric" min="0" max="100" placeholder="Unknown"></label>
+          <label>Hours a month<input id="hours" type="number" inputmode="numeric" min="1" max="744" value="730"></label>
+        </div>
+      </details>
+    </form>
 
-  <div id="plan" hidden>
-    <label class="file">Choose plan.json<input type="file" id="plan-file" accept=".json,.tfstate,application/json"></label>
-    <span id="plan-status">Create it with: <code>terraform show -json tfplan &gt; plan.json</code></span>
-    <p>The file is read in your browser. Only types, sizes and regions are sent. Names, tags and secrets stay with you.</p>
-  </div>
+    <div id="plan" hidden>
+      <label class="file">Choose plan.json<input type="file" id="plan-file" accept=".json,.tfstate,application/json"></label>
+      <span id="plan-status">Create it with: <code>terraform show -json tfplan &gt; plan.json</code></span>
+      <p>The file is read in your browser. Only types, sizes and regions are sent. Names, tags and secrets stay with you.</p>
+    </div>
   </div>
 </div>
 

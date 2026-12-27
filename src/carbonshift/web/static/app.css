@@ -84,7 +84,6 @@ details input { width: 130px; }
 /* Map */
 main { display: grid; grid-template-columns: minmax(0, 1fr) 420px; height: max(640px, calc(100vh - 199px)); border-top: 1px solid var(--line); }
 .map { position: relative; background: var(--sea); overflow: hidden; user-select: none; }
-.map > canvas { position: absolute; left: -20%; top: -20%; width: 140%; height: 140%; } /* MARGIN in map.js */
 .map > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .map > svg { touch-action: none; cursor: grab; }
 .map.dragging > svg { cursor: grabbing; }

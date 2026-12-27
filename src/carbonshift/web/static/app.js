@@ -1,6 +1,6 @@
 import { AREAS, inArea, kilometres } from "./geo.js";
 import { asText, byChoice, carbon, colour, cost, dollars, isEU, kilos, rank } from "./logic.js";
-import { createMap } from "./map.js";
+import { calm, createMap } from "./map.js";
 import { strip } from "./plan.js";
 
 const $ = (id) => document.getElementById(id);
@@ -272,7 +272,6 @@ function change(id, value, format, smallest, note) {
 }
 
 // Runs the number to its new value, so that it is clear what changed
-const calm = matchMedia("(prefers-reduced-motion: reduce)");
 const counting = new WeakMap();
 function count(node, value, text) {
   const { shown = value, frame } = counting.get(node) ?? {};
