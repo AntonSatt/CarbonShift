@@ -87,12 +87,16 @@ def report(
         except CarbonShiftError as e:
             console.print(f"[yellow]Warning:[/yellow] Skipping {spec.name}: {e}")
 
+    providers = {e.provider for e in estimates}
+    scan_provider = providers.pop() if len(providers) == 1 else None
+
     result = ScanResult(
         resources=estimates,
         total_carbon_kg_per_month=sum(e.total_carbon_kg_per_month for e in estimates),
         total_operational_kwh_per_month=sum(e.operational_kwh_per_month for e in estimates),
         total_estimated_cost_usd=round(total_cost, 2) if total_cost > 0 else None,
         resource_count=len(estimates),
+        provider=scan_provider,
         source_file=str(terraform),
         grid_data=GRID_SOURCE,
     )

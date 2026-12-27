@@ -1,10 +1,16 @@
 """Integration tests for the scan CLI command."""
 
+import json
 from pathlib import Path
 
+import pytest
 from typer.testing import CliRunner
 
 from carbonshift.cli.app import app
+from carbonshift.core.clients.electricity_maps import (
+    CarbonIntensityResult,
+    ElectricityMapsClient,
+)
 
 runner = CliRunner()
 
@@ -50,3 +56,23 @@ class TestScanCommand:
         result = runner.invoke(app, ["--version"])
         assert result.exit_code == 0
         assert "carbonshift" in result.output
+
+    def test_scan_live_uses_live_grid(self, sample_terraform_json: Path, monkeypatch):
+        """Live intensity replaces the static one; embodied carbon stays the same."""
+
+        def fake_intensity(self, provider, region):
+            return CarbonIntensityResult(intensity_gco2_per_kwh=100.0, source="live")
+
+        args = ["scan", "--terraform", str(sample_terraform_json), "--format", "json"]
+        static = json.loads(runner.invoke(app, args).stdout)
+        monkeypatch.setenv("ELECTRICITY_MAPS_API_KEY", "test")
+        monkeypatch.setattr(ElectricityMapsClient, "get_intensity", fake_intensity)
+        live = json.loads(runner.invoke(app, [*args, "--live"]).stdout)
+
+        assert live["grid_intensity_source"] == "live"
+        for before, after in zip(static["resources"], live["resources"], strict=True):
+            assert after["grid_intensity_gco2_per_kwh"] == 100.0
+            assert after["embodied_carbon_g_per_month"] == before["embodied_carbon_g_per_month"]
+            assert after["operational_carbon_g_per_month"] == pytest.approx(
+                after["operational_kwh_per_month"] * 100.0, abs=0.02
+            )
