@@ -20,7 +20,3 @@ GRID_INTENSITY: dict[str, dict[str, float]] = {
     provider: {region: float(_DATA["zones"][zone]) for region, zone in regions.items()}
     for provider, regions in REGION_ZONES.items()
 }
-
-AWS_GRID_INTENSITY = GRID_INTENSITY["aws"]
-GCP_GRID_INTENSITY = GRID_INTENSITY["gcp"]
-AZURE_GRID_INTENSITY = GRID_INTENSITY["azure"]

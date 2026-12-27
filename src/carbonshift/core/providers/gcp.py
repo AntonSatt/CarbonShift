@@ -3,7 +3,6 @@
 from collections.abc import Callable
 from typing import Any
 
-from carbonshift.core.data.grid_intensity import GCP_GRID_INTENSITY
 from carbonshift.core.data.instance_types import GCP_INSTANCE_TYPES, InstanceSpec
 from carbonshift.core.models import (
     CloudProvider,
@@ -16,15 +15,6 @@ from carbonshift.core.providers.base import CloudProviderBase
 
 class GCPProvider(CloudProviderBase):
     """GCP provider — maps Terraform google_* resources to ResourceSpec."""
-
-    def get_regions(self) -> list[str]:
-        return sorted(GCP_GRID_INTENSITY.keys())
-
-    def get_carbon_intensity(self, region: str) -> float:
-        intensity = GCP_GRID_INTENSITY.get(region)
-        if intensity is None:
-            raise ValueError(f"Unknown GCP region: {region}")
-        return intensity
 
     def get_instance_spec(self, instance_type: str) -> InstanceSpec | None:
         return GCP_INSTANCE_TYPES.get(instance_type)

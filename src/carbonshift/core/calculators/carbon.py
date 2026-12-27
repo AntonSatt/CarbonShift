@@ -126,10 +126,10 @@ def _embodied_carbon_g_per_month(spec: ResourceSpec) -> float:
     return monthly_embodied_kg * 1000.0  # convert kg to grams
 
 
-def calculate_carbon(spec: ResourceSpec) -> CarbonEstimate:
+def calculate_carbon(spec: ResourceSpec, live_intensity: float | None = None) -> CarbonEstimate:
     """Calculate carbon emissions for a resource.
 
-    This is the main entry point for carbon calculation.
+    Uses the yearly average of the grid unless a live intensity is given.
     """
     # Calculate energy based on resource type
     energy_kwh: float
@@ -152,7 +152,10 @@ def calculate_carbon(spec: ResourceSpec) -> CarbonEstimate:
     facility_energy_kwh = energy_kwh * pue
 
     # Get grid intensity and calculate operational carbon
-    grid_intensity = get_grid_intensity(spec.provider, spec.region)
+    if live_intensity is None:
+        grid_intensity = get_grid_intensity(spec.provider, spec.region)
+    else:
+        grid_intensity = live_intensity
     operational_carbon_g = facility_energy_kwh * grid_intensity
 
     # Embodied carbon
@@ -172,4 +175,5 @@ def calculate_carbon(spec: ResourceSpec) -> CarbonEstimate:
         total_carbon_kg_per_month=round(total_g / 1000.0, 4),
         pue=pue,
         grid_intensity_gco2_per_kwh=grid_intensity,
+        grid_intensity_source="static" if live_intensity is None else "live",
     )

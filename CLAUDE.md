@@ -13,6 +13,7 @@ Rework of https://github.com/AntonSatt/carbon_shift_website — that was the MVP
 - `src/carbonshift/` - Main package (src layout)
 - `src/carbonshift/cli/` - CLI commands (scan, compare, report)
 - `src/carbonshift/core/` - Business logic, calculators, providers, data
+- `src/carbonshift/core/scan.py` - The one way from resources to a result. New entry points (web, MCP) call this.
 - `src/carbonshift/parsers/` - Terraform/infrastructure parsers
 - `src/carbonshift/formatters/` - Output formatters (table, JSON, markdown)
 - `tests/` - pytest tests mirroring src structure

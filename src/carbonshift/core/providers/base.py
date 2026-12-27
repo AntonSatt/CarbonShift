@@ -11,14 +11,6 @@ class CloudProviderBase(ABC):
     """Interface that all cloud providers must implement."""
 
     @abstractmethod
-    def get_regions(self) -> list[str]:
-        """Return all regions with carbon intensity data."""
-
-    @abstractmethod
-    def get_carbon_intensity(self, region: str) -> float:
-        """Return grid carbon intensity (gCO2e/kWh) for a region."""
-
-    @abstractmethod
     def get_instance_spec(self, instance_type: str) -> InstanceSpec | None:
         """Return hardware spec for an instance type, or None if unknown."""
 
