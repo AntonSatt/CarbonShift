@@ -19,6 +19,9 @@ COMPUTE_COEFFICIENTS: dict[str, ComputeCoefficients] = {
     "aws": ComputeCoefficients(min_watts_per_vcpu=0.74, max_watts_per_vcpu=3.5),
     "gcp": ComputeCoefficients(min_watts_per_vcpu=0.71, max_watts_per_vcpu=4.26),
     "azure": ComputeCoefficients(min_watts_per_vcpu=0.78, max_watts_per_vcpu=3.76),
+    # No figures of their own: the average of the three above
+    "scaleway": ComputeCoefficients(min_watts_per_vcpu=0.74, max_watts_per_vcpu=3.84),
+    "ovhcloud": ComputeCoefficients(min_watts_per_vcpu=0.74, max_watts_per_vcpu=3.84),
 }
 
 # Storage power draw (Wh per TB-hour)

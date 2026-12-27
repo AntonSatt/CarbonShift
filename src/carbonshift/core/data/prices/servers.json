@@ -2213,5 +2213,1390 @@
     "westus2": 22.032
    }
   }
+ },
+ "scaleway": {
+  "source": {
+   "name": "Scaleway",
+   "url": "https://www.scaleway.com/en/pricing/",
+   "retrieved": "2026-12-27"
+  },
+  "hourly": {
+   "BASIC3-X12C-24G": {
+    "fr-par": 0.28994,
+    "it-mil": 0.28994,
+    "nl-ams": 0.28994
+   },
+   "BASIC3-X12C-48G": {
+    "fr-par": 0.33197,
+    "it-mil": 0.33197,
+    "nl-ams": 0.33197
+   },
+   "BASIC3-X16C-32G": {
+    "fr-par": 0.37994,
+    "it-mil": 0.37994,
+    "nl-ams": 0.37994
+   },
+   "BASIC3-X16C-64G": {
+    "fr-par": 0.50618,
+    "it-mil": 0.50618,
+    "nl-ams": 0.50618
+   },
+   "BASIC3-X2C-4G": {
+    "fr-par": 0.04219,
+    "it-mil": 0.04219,
+    "nl-ams": 0.04219
+   },
+   "BASIC3-X2C-8G": {
+    "fr-par": 0.06334,
+    "it-mil": 0.06334,
+    "nl-ams": 0.06334
+   },
+   "BASIC3-X4C-16G": {
+    "fr-par": 0.12668,
+    "it-mil": 0.12668,
+    "nl-ams": 0.12668
+   },
+   "BASIC3-X4C-8G": {
+    "fr-par": 0.08449,
+    "it-mil": 0.08449,
+    "nl-ams": 0.08449
+   },
+   "BASIC3-X6C-12G": {
+    "fr-par": 0.14502,
+    "it-mil": 0.14502,
+    "nl-ams": 0.14502
+   },
+   "BASIC3-X6C-24G": {
+    "fr-par": 0.16609,
+    "it-mil": 0.16609,
+    "nl-ams": 0.16609
+   },
+   "BASIC3-X8C-16G": {
+    "fr-par": 0.19002,
+    "it-mil": 0.19002,
+    "nl-ams": 0.19002
+   },
+   "BASIC3-X8C-32G": {
+    "fr-par": 0.25325,
+    "it-mil": 0.25325,
+    "nl-ams": 0.25325
+   },
+   "COMPUTE3-X12C-24G": {
+    "fr-par": 0.3755,
+    "it-mil": 0.3755,
+    "nl-ams": 0.3755
+   },
+   "COMPUTE3-X16C-32G": {
+    "fr-par": 0.50074,
+    "it-mil": 0.50074,
+    "nl-ams": 0.50074
+   },
+   "COMPUTE3-X24C-48G": {
+    "fr-par": 0.751,
+    "it-mil": 0.751,
+    "nl-ams": 0.751
+   },
+   "COMPUTE3-X2C-4G": {
+    "fr-par": 0.06257,
+    "it-mil": 0.06257,
+    "nl-ams": 0.06257
+   },
+   "COMPUTE3-X32C-64G": {
+    "fr-par": 1.00137,
+    "it-mil": 1.00137,
+    "nl-ams": 1.00137
+   },
+   "COMPUTE3-X48C-96G": {
+    "fr-par": 1.49409,
+    "it-mil": 1.49409,
+    "nl-ams": 1.49409
+   },
+   "COMPUTE3-X4C-8G": {
+    "fr-par": 0.12513,
+    "it-mil": 0.12513,
+    "nl-ams": 0.12513
+   },
+   "COMPUTE3-X64C-128G": {
+    "fr-par": 2.00275,
+    "it-mil": 2.00275,
+    "nl-ams": 2.00275
+   },
+   "COMPUTE3-X6C-12G": {
+    "fr-par": 0.1878,
+    "it-mil": 0.1878,
+    "nl-ams": 0.1878
+   },
+   "COMPUTE3-X8C-16G": {
+    "fr-par": 0.25037,
+    "it-mil": 0.25037,
+    "nl-ams": 0.25037
+   },
+   "COMPUTE3-X96C-192G": {
+    "fr-par": 2.98818,
+    "it-mil": 2.98818,
+    "nl-ams": 2.98818
+   },
+   "DEV1-L": {
+    "fr-par": 0.04582,
+    "nl-ams": 0.04582,
+    "pl-waw": 0.04582
+   },
+   "DEV1-M": {
+    "fr-par": 0.0216,
+    "nl-ams": 0.0216,
+    "pl-waw": 0.0216
+   },
+   "DEV1-S": {
+    "fr-par": 0.0096,
+    "nl-ams": 0.0096,
+    "pl-waw": 0.0096
+   },
+   "DEV1-XL": {
+    "fr-par": 0.0696,
+    "nl-ams": 0.0696,
+    "pl-waw": 0.0696
+   },
+   "GP1-L": {
+    "fr-par": 0.82799,
+    "nl-ams": 0.82799,
+    "pl-waw": 0.82799
+   },
+   "GP1-M": {
+    "fr-par": 0.41017,
+    "nl-ams": 0.41017,
+    "pl-waw": 0.41017
+   },
+   "GP1-S": {
+    "fr-par": 0.204,
+    "nl-ams": 0.204,
+    "pl-waw": 0.204
+   },
+   "GP1-XL": {
+    "fr-par": 1.79015,
+    "nl-ams": 1.79015,
+    "pl-waw": 1.79015
+   },
+   "GP1-XS": {
+    "fr-par": 0.09927,
+    "nl-ams": 0.09927,
+    "pl-waw": 0.09927
+   },
+   "MEMORY3-X12C-96G": {
+    "fr-par": 0.72705,
+    "it-mil": 0.72705,
+    "nl-ams": 0.72705
+   },
+   "MEMORY3-X16C-128G": {
+    "fr-par": 0.96939,
+    "it-mil": 0.96939,
+    "nl-ams": 0.96939
+   },
+   "MEMORY3-X24C-192G": {
+    "fr-par": 1.45409,
+    "it-mil": 1.45409,
+    "nl-ams": 1.45409
+   },
+   "MEMORY3-X2C-16G": {
+    "fr-par": 0.12117,
+    "it-mil": 0.12117,
+    "nl-ams": 0.12117
+   },
+   "MEMORY3-X32C-256G": {
+    "fr-par": 1.93879,
+    "it-mil": 1.93879,
+    "nl-ams": 1.93879
+   },
+   "MEMORY3-X48C-384G": {
+    "fr-par": 2.90583,
+    "it-mil": 2.90583,
+    "nl-ams": 2.90583
+   },
+   "MEMORY3-X4C-32G": {
+    "fr-par": 0.24235,
+    "it-mil": 0.24235,
+    "nl-ams": 0.24235
+   },
+   "MEMORY3-X6C-48G": {
+    "fr-par": 0.36352,
+    "it-mil": 0.36352,
+    "nl-ams": 0.36352
+   },
+   "MEMORY3-X8C-64G": {
+    "fr-par": 0.4847,
+    "it-mil": 0.4847,
+    "nl-ams": 0.4847
+   },
+   "PLAY2-MICRO": {
+    "fr-par": 0.05891,
+    "nl-ams": 0.05891,
+    "pl-waw": 0.05891
+   },
+   "PLAY2-NANO": {
+    "fr-par": 0.02945,
+    "nl-ams": 0.02945,
+    "pl-waw": 0.02945
+   },
+   "PLAY2-PICO": {
+    "fr-par": 0.01527,
+    "nl-ams": 0.01527,
+    "pl-waw": 0.01527
+   },
+   "POP2-12C-48G": {
+    "fr-par": 0.46523,
+    "it-mil": 0.46523,
+    "nl-ams": 0.46523,
+    "pl-waw": 0.46523
+   },
+   "POP2-16C-64G": {
+    "fr-par": 0.631,
+    "it-mil": 0.631,
+    "nl-ams": 0.631,
+    "pl-waw": 0.631
+   },
+   "POP2-24C-96G": {
+    "fr-par": 0.94651,
+    "it-mil": 0.94651,
+    "nl-ams": 0.94651,
+    "pl-waw": 0.94651
+   },
+   "POP2-2C-8G": {
+    "fr-par": 0.07861,
+    "it-mil": 0.07861,
+    "nl-ams": 0.07861,
+    "pl-waw": 0.07861
+   },
+   "POP2-32C-128G": {
+    "fr-par": 1.26201,
+    "it-mil": 1.26201,
+    "nl-ams": 1.26201,
+    "pl-waw": 1.26201
+   },
+   "POP2-48C-192G": {
+    "fr-par": 1.89301,
+    "it-mil": 1.89301,
+    "nl-ams": 1.89301,
+    "pl-waw": 1.89301
+   },
+   "POP2-4C-16G": {
+    "fr-par": 0.15722,
+    "it-mil": 0.15722,
+    "nl-ams": 0.15722,
+    "pl-waw": 0.15722
+   },
+   "POP2-64C-256G": {
+    "fr-par": 2.51333,
+    "it-mil": 2.51333,
+    "nl-ams": 2.51333,
+    "pl-waw": 2.51333
+   },
+   "POP2-6C-24G": {
+    "fr-par": 0.23582,
+    "it-mil": 0.23582,
+    "nl-ams": 0.23582,
+    "pl-waw": 0.23582
+   },
+   "POP2-8C-32G": {
+    "fr-par": 0.31015,
+    "it-mil": 0.31015,
+    "nl-ams": 0.31015,
+    "pl-waw": 0.31015
+   },
+   "POP2-HC-12C-24G": {
+    "fr-par": 0.34138,
+    "it-mil": 0.34138,
+    "nl-ams": 0.34138,
+    "pl-waw": 0.34138
+   },
+   "POP2-HC-16C-32G": {
+    "fr-par": 0.45518,
+    "it-mil": 0.45518,
+    "nl-ams": 0.45518,
+    "pl-waw": 0.45518
+   },
+   "POP2-HC-24C-48G": {
+    "fr-par": 0.68277,
+    "it-mil": 0.68277,
+    "nl-ams": 0.68277,
+    "pl-waw": 0.68277
+   },
+   "POP2-HC-2C-4G": {
+    "fr-par": 0.0569,
+    "it-mil": 0.0569,
+    "nl-ams": 0.0569,
+    "pl-waw": 0.0569
+   },
+   "POP2-HC-32C-64G": {
+    "fr-par": 0.91036,
+    "it-mil": 0.91036,
+    "nl-ams": 0.91036,
+    "pl-waw": 0.91036
+   },
+   "POP2-HC-48C-96G": {
+    "fr-par": 1.35826,
+    "it-mil": 1.35826,
+    "nl-ams": 1.35826,
+    "pl-waw": 1.35826
+   },
+   "POP2-HC-4C-8G": {
+    "fr-par": 0.11379,
+    "it-mil": 0.11379,
+    "nl-ams": 0.11379,
+    "pl-waw": 0.11379
+   },
+   "POP2-HC-64C-128G": {
+    "fr-par": 1.82072,
+    "it-mil": 1.82072,
+    "nl-ams": 1.82072,
+    "pl-waw": 1.82072
+   },
+   "POP2-HC-6C-12G": {
+    "fr-par": 0.17069,
+    "it-mil": 0.17069,
+    "nl-ams": 0.17069,
+    "pl-waw": 0.17069
+   },
+   "POP2-HC-8C-16G": {
+    "fr-par": 0.22759,
+    "it-mil": 0.22759,
+    "nl-ams": 0.22759,
+    "pl-waw": 0.22759
+   },
+   "POP2-HM-12C-96G": {
+    "fr-par": 0.66095,
+    "it-mil": 0.66095,
+    "nl-ams": 0.66095,
+    "pl-waw": 0.66095
+   },
+   "POP2-HM-16C-128G": {
+    "fr-par": 0.88127,
+    "nl-ams": 0.88127,
+    "pl-waw": 0.88127
+   },
+   "POP2-HM-24C-192G": {
+    "fr-par": 1.3219,
+    "it-mil": 1.3219,
+    "nl-ams": 1.3219,
+    "pl-waw": 1.3219
+   },
+   "POP2-HM-2C-16G": {
+    "fr-par": 0.11016,
+    "nl-ams": 0.11016,
+    "pl-waw": 0.11016
+   },
+   "POP2-HM-32C-256G": {
+    "fr-par": 1.76254,
+    "nl-ams": 1.76254,
+    "pl-waw": 1.76254
+   },
+   "POP2-HM-48C-384G": {
+    "fr-par": 2.64166,
+    "nl-ams": 2.64166,
+    "pl-waw": 2.64166
+   },
+   "POP2-HM-4C-32G": {
+    "fr-par": 0.22032,
+    "nl-ams": 0.22032,
+    "pl-waw": 0.22032
+   },
+   "POP2-HM-64C-512G": {
+    "fr-par": 3.52507,
+    "nl-ams": 3.52507,
+    "pl-waw": 3.52507
+   },
+   "POP2-HM-6C-48G": {
+    "fr-par": 0.33048,
+    "it-mil": 0.33048,
+    "nl-ams": 0.33048,
+    "pl-waw": 0.33048
+   },
+   "POP2-HM-8C-64G": {
+    "fr-par": 0.44063,
+    "nl-ams": 0.44063,
+    "pl-waw": 0.44063
+   },
+   "POP2-HN-10": {
+    "fr-par": 0.77688,
+    "nl-ams": 0.77688,
+    "pl-waw": 0.77688
+   },
+   "POP2-HN-3": {
+    "fr-par": 0.27315,
+    "nl-ams": 0.27315,
+    "pl-waw": 0.27315
+   },
+   "POP2-HN-5": {
+    "fr-par": 0.48384,
+    "nl-ams": 0.48384,
+    "pl-waw": 0.48384
+   },
+   "PRO2-L": {
+    "fr-par": 0.95671,
+    "nl-ams": 0.95671,
+    "pl-waw": 0.95671
+   },
+   "PRO2-M": {
+    "fr-par": 0.47781,
+    "nl-ams": 0.47781,
+    "pl-waw": 0.47781
+   },
+   "PRO2-S": {
+    "fr-par": 0.2389,
+    "nl-ams": 0.2389,
+    "pl-waw": 0.2389
+   },
+   "PRO2-XS": {
+    "fr-par": 0.12,
+    "nl-ams": 0.12,
+    "pl-waw": 0.12
+   },
+   "PRO2-XXS": {
+    "fr-par": 0.06,
+    "nl-ams": 0.06,
+    "pl-waw": 0.06
+   },
+   "STANDARD3-X12C-48G": {
+    "fr-par": 0.49475,
+    "it-mil": 0.49475,
+    "nl-ams": 0.49475
+   },
+   "STANDARD3-X16C-64G": {
+    "fr-par": 0.69411,
+    "it-mil": 0.69411,
+    "nl-ams": 0.69411
+   },
+   "STANDARD3-X24C-96G": {
+    "fr-par": 1.00651,
+    "it-mil": 1.00651,
+    "nl-ams": 1.00651
+   },
+   "STANDARD3-X2C-8G": {
+    "fr-par": 0.08652,
+    "it-mil": 0.08652,
+    "nl-ams": 0.08652
+   },
+   "STANDARD3-X32C-128G": {
+    "fr-par": 1.38821,
+    "it-mil": 1.38821,
+    "nl-ams": 1.38821
+   },
+   "STANDARD3-X48C-192G": {
+    "fr-par": 2.08232,
+    "it-mil": 2.08232,
+    "nl-ams": 2.08232
+   },
+   "STANDARD3-X4C-16G": {
+    "fr-par": 0.17294,
+    "it-mil": 0.17294,
+    "nl-ams": 0.17294
+   },
+   "STANDARD3-X64C-256G": {
+    "fr-par": 2.76466,
+    "it-mil": 2.76466,
+    "nl-ams": 2.76466
+   },
+   "STANDARD3-X6C-24G": {
+    "fr-par": 0.2508,
+    "it-mil": 0.2508,
+    "nl-ams": 0.2508
+   },
+   "STANDARD3-X8C-32G": {
+    "fr-par": 0.34117,
+    "it-mil": 0.34117,
+    "nl-ams": 0.34117
+   },
+   "STARDUST1-S": {
+    "fr-par": 0.00064,
+    "nl-ams": 0.00064,
+    "pl-waw": 0.00064
+   }
+  },
+  "types": {
+   "BASIC3-X12C-24G": {
+    "vcpus": 12,
+    "memory_gb": 24.0,
+    "shared": true
+   },
+   "BASIC3-X12C-48G": {
+    "vcpus": 12,
+    "memory_gb": 48.0,
+    "shared": true
+   },
+   "BASIC3-X16C-32G": {
+    "vcpus": 16,
+    "memory_gb": 32.0,
+    "shared": true
+   },
+   "BASIC3-X16C-64G": {
+    "vcpus": 16,
+    "memory_gb": 64.0,
+    "shared": true
+   },
+   "BASIC3-X2C-4G": {
+    "vcpus": 2,
+    "memory_gb": 4.0,
+    "shared": true
+   },
+   "BASIC3-X2C-8G": {
+    "vcpus": 2,
+    "memory_gb": 8.0,
+    "shared": true
+   },
+   "BASIC3-X4C-16G": {
+    "vcpus": 4,
+    "memory_gb": 16.0,
+    "shared": true
+   },
+   "BASIC3-X4C-8G": {
+    "vcpus": 4,
+    "memory_gb": 8.0,
+    "shared": true
+   },
+   "BASIC3-X6C-12G": {
+    "vcpus": 6,
+    "memory_gb": 12.0,
+    "shared": true
+   },
+   "BASIC3-X6C-24G": {
+    "vcpus": 6,
+    "memory_gb": 24.0,
+    "shared": true
+   },
+   "BASIC3-X8C-16G": {
+    "vcpus": 8,
+    "memory_gb": 16.0,
+    "shared": true
+   },
+   "BASIC3-X8C-32G": {
+    "vcpus": 8,
+    "memory_gb": 32.0,
+    "shared": true
+   },
+   "COMPUTE3-X12C-24G": {
+    "vcpus": 12,
+    "memory_gb": 24.0,
+    "shared": false
+   },
+   "COMPUTE3-X16C-32G": {
+    "vcpus": 16,
+    "memory_gb": 32.0,
+    "shared": false
+   },
+   "COMPUTE3-X24C-48G": {
+    "vcpus": 24,
+    "memory_gb": 48.0,
+    "shared": false
+   },
+   "COMPUTE3-X2C-4G": {
+    "vcpus": 2,
+    "memory_gb": 4.0,
+    "shared": false
+   },
+   "COMPUTE3-X32C-64G": {
+    "vcpus": 32,
+    "memory_gb": 64.0,
+    "shared": false
+   },
+   "COMPUTE3-X48C-96G": {
+    "vcpus": 48,
+    "memory_gb": 96.0,
+    "shared": false
+   },
+   "COMPUTE3-X4C-8G": {
+    "vcpus": 4,
+    "memory_gb": 8.0,
+    "shared": false
+   },
+   "COMPUTE3-X64C-128G": {
+    "vcpus": 64,
+    "memory_gb": 128.0,
+    "shared": false
+   },
+   "COMPUTE3-X6C-12G": {
+    "vcpus": 6,
+    "memory_gb": 12.0,
+    "shared": false
+   },
+   "COMPUTE3-X8C-16G": {
+    "vcpus": 8,
+    "memory_gb": 16.0,
+    "shared": false
+   },
+   "COMPUTE3-X96C-192G": {
+    "vcpus": 96,
+    "memory_gb": 192.0,
+    "shared": false
+   },
+   "DEV1-L": {
+    "vcpus": 4,
+    "memory_gb": 8.0,
+    "shared": true
+   },
+   "DEV1-M": {
+    "vcpus": 3,
+    "memory_gb": 4.0,
+    "shared": true
+   },
+   "DEV1-S": {
+    "vcpus": 2,
+    "memory_gb": 2.0,
+    "shared": true
+   },
+   "DEV1-XL": {
+    "vcpus": 4,
+    "memory_gb": 12.0,
+    "shared": true
+   },
+   "GP1-L": {
+    "vcpus": 32,
+    "memory_gb": 128.0,
+    "shared": true
+   },
+   "GP1-M": {
+    "vcpus": 16,
+    "memory_gb": 64.0,
+    "shared": true
+   },
+   "GP1-S": {
+    "vcpus": 8,
+    "memory_gb": 32.0,
+    "shared": true
+   },
+   "GP1-XL": {
+    "vcpus": 48,
+    "memory_gb": 256.0,
+    "shared": true
+   },
+   "GP1-XS": {
+    "vcpus": 4,
+    "memory_gb": 16.0,
+    "shared": true
+   },
+   "MEMORY3-X12C-96G": {
+    "vcpus": 12,
+    "memory_gb": 96.0,
+    "shared": false
+   },
+   "MEMORY3-X16C-128G": {
+    "vcpus": 16,
+    "memory_gb": 128.0,
+    "shared": false
+   },
+   "MEMORY3-X24C-192G": {
+    "vcpus": 24,
+    "memory_gb": 192.0,
+    "shared": false
+   },
+   "MEMORY3-X2C-16G": {
+    "vcpus": 2,
+    "memory_gb": 16.0,
+    "shared": false
+   },
+   "MEMORY3-X32C-256G": {
+    "vcpus": 32,
+    "memory_gb": 256.0,
+    "shared": false
+   },
+   "MEMORY3-X48C-384G": {
+    "vcpus": 48,
+    "memory_gb": 384.0,
+    "shared": false
+   },
+   "MEMORY3-X4C-32G": {
+    "vcpus": 4,
+    "memory_gb": 32.0,
+    "shared": false
+   },
+   "MEMORY3-X6C-48G": {
+    "vcpus": 6,
+    "memory_gb": 48.0,
+    "shared": false
+   },
+   "MEMORY3-X8C-64G": {
+    "vcpus": 8,
+    "memory_gb": 64.0,
+    "shared": false
+   },
+   "PLAY2-MICRO": {
+    "vcpus": 4,
+    "memory_gb": 8.0,
+    "shared": true
+   },
+   "PLAY2-NANO": {
+    "vcpus": 2,
+    "memory_gb": 4.0,
+    "shared": true
+   },
+   "PLAY2-PICO": {
+    "vcpus": 1,
+    "memory_gb": 2.0,
+    "shared": true
+   },
+   "POP2-12C-48G": {
+    "vcpus": 12,
+    "memory_gb": 48.0,
+    "shared": false
+   },
+   "POP2-16C-64G": {
+    "vcpus": 16,
+    "memory_gb": 64.0,
+    "shared": false
+   },
+   "POP2-24C-96G": {
+    "vcpus": 24,
+    "memory_gb": 96.0,
+    "shared": false
+   },
+   "POP2-2C-8G": {
+    "vcpus": 2,
+    "memory_gb": 8.0,
+    "shared": false
+   },
+   "POP2-32C-128G": {
+    "vcpus": 32,
+    "memory_gb": 128.0,
+    "shared": false
+   },
+   "POP2-48C-192G": {
+    "vcpus": 48,
+    "memory_gb": 192.0,
+    "shared": false
+   },
+   "POP2-4C-16G": {
+    "vcpus": 4,
+    "memory_gb": 16.0,
+    "shared": false
+   },
+   "POP2-64C-256G": {
+    "vcpus": 64,
+    "memory_gb": 256.0,
+    "shared": false
+   },
+   "POP2-6C-24G": {
+    "vcpus": 6,
+    "memory_gb": 24.0,
+    "shared": false
+   },
+   "POP2-8C-32G": {
+    "vcpus": 8,
+    "memory_gb": 32.0,
+    "shared": false
+   },
+   "POP2-HC-12C-24G": {
+    "vcpus": 12,
+    "memory_gb": 24.0,
+    "shared": false
+   },
+   "POP2-HC-16C-32G": {
+    "vcpus": 16,
+    "memory_gb": 32.0,
+    "shared": false
+   },
+   "POP2-HC-24C-48G": {
+    "vcpus": 24,
+    "memory_gb": 48.0,
+    "shared": false
+   },
+   "POP2-HC-2C-4G": {
+    "vcpus": 2,
+    "memory_gb": 4.0,
+    "shared": false
+   },
+   "POP2-HC-32C-64G": {
+    "vcpus": 32,
+    "memory_gb": 64.0,
+    "shared": false
+   },
+   "POP2-HC-48C-96G": {
+    "vcpus": 48,
+    "memory_gb": 96.0,
+    "shared": false
+   },
+   "POP2-HC-4C-8G": {
+    "vcpus": 4,
+    "memory_gb": 8.0,
+    "shared": false
+   },
+   "POP2-HC-64C-128G": {
+    "vcpus": 64,
+    "memory_gb": 128.0,
+    "shared": false
+   },
+   "POP2-HC-6C-12G": {
+    "vcpus": 6,
+    "memory_gb": 12.0,
+    "shared": false
+   },
+   "POP2-HC-8C-16G": {
+    "vcpus": 8,
+    "memory_gb": 16.0,
+    "shared": false
+   },
+   "POP2-HM-12C-96G": {
+    "vcpus": 12,
+    "memory_gb": 96.0,
+    "shared": false
+   },
+   "POP2-HM-16C-128G": {
+    "vcpus": 16,
+    "memory_gb": 128.0,
+    "shared": false
+   },
+   "POP2-HM-24C-192G": {
+    "vcpus": 24,
+    "memory_gb": 192.0,
+    "shared": false
+   },
+   "POP2-HM-2C-16G": {
+    "vcpus": 2,
+    "memory_gb": 16.0,
+    "shared": false
+   },
+   "POP2-HM-32C-256G": {
+    "vcpus": 32,
+    "memory_gb": 256.0,
+    "shared": false
+   },
+   "POP2-HM-48C-384G": {
+    "vcpus": 48,
+    "memory_gb": 384.0,
+    "shared": false
+   },
+   "POP2-HM-4C-32G": {
+    "vcpus": 4,
+    "memory_gb": 32.0,
+    "shared": false
+   },
+   "POP2-HM-64C-512G": {
+    "vcpus": 64,
+    "memory_gb": 512.0,
+    "shared": false
+   },
+   "POP2-HM-6C-48G": {
+    "vcpus": 6,
+    "memory_gb": 48.0,
+    "shared": false
+   },
+   "POP2-HM-8C-64G": {
+    "vcpus": 8,
+    "memory_gb": 64.0,
+    "shared": false
+   },
+   "POP2-HN-10": {
+    "vcpus": 4,
+    "memory_gb": 8.0,
+    "shared": false
+   },
+   "POP2-HN-3": {
+    "vcpus": 2,
+    "memory_gb": 4.0,
+    "shared": false
+   },
+   "POP2-HN-5": {
+    "vcpus": 4,
+    "memory_gb": 8.0,
+    "shared": false
+   },
+   "PRO2-L": {
+    "vcpus": 32,
+    "memory_gb": 128.0,
+    "shared": true
+   },
+   "PRO2-M": {
+    "vcpus": 16,
+    "memory_gb": 64.0,
+    "shared": true
+   },
+   "PRO2-S": {
+    "vcpus": 8,
+    "memory_gb": 32.0,
+    "shared": true
+   },
+   "PRO2-XS": {
+    "vcpus": 4,
+    "memory_gb": 16.0,
+    "shared": true
+   },
+   "PRO2-XXS": {
+    "vcpus": 2,
+    "memory_gb": 8.0,
+    "shared": true
+   },
+   "STANDARD3-X12C-48G": {
+    "vcpus": 12,
+    "memory_gb": 48.0,
+    "shared": false
+   },
+   "STANDARD3-X16C-64G": {
+    "vcpus": 16,
+    "memory_gb": 64.0,
+    "shared": false
+   },
+   "STANDARD3-X24C-96G": {
+    "vcpus": 24,
+    "memory_gb": 96.0,
+    "shared": false
+   },
+   "STANDARD3-X2C-8G": {
+    "vcpus": 2,
+    "memory_gb": 8.0,
+    "shared": false
+   },
+   "STANDARD3-X32C-128G": {
+    "vcpus": 32,
+    "memory_gb": 128.0,
+    "shared": false
+   },
+   "STANDARD3-X48C-192G": {
+    "vcpus": 48,
+    "memory_gb": 192.0,
+    "shared": false
+   },
+   "STANDARD3-X4C-16G": {
+    "vcpus": 4,
+    "memory_gb": 16.0,
+    "shared": false
+   },
+   "STANDARD3-X64C-256G": {
+    "vcpus": 64,
+    "memory_gb": 256.0,
+    "shared": false
+   },
+   "STANDARD3-X6C-24G": {
+    "vcpus": 6,
+    "memory_gb": 24.0,
+    "shared": false
+   },
+   "STANDARD3-X8C-32G": {
+    "vcpus": 8,
+    "memory_gb": 32.0,
+    "shared": false
+   },
+   "STARDUST1-S": {
+    "vcpus": 1,
+    "memory_gb": 1.0,
+    "shared": true
+   }
+  }
+ },
+ "ovhcloud": {
+  "source": {
+   "name": "OVHcloud",
+   "url": "https://www.ovhcloud.com/en/public-cloud/prices/",
+   "retrieved": "2026-12-27"
+  },
+  "hourly": {
+   "b3-128": {
+    "BHS": 0.87592,
+    "DE": 0.87592,
+    "GRA": 0.87592,
+    "MIL": 0.87592,
+    "PAR": 0.87592,
+    "RBX": 0.87592,
+    "SBG": 0.87592,
+    "UK": 0.87592,
+    "WAW": 0.87592
+   },
+   "b3-16": {
+    "BHS": 0.10941,
+    "DE": 0.10941,
+    "GRA": 0.10941,
+    "MIL": 0.10941,
+    "PAR": 0.10941,
+    "RBX": 0.10941,
+    "SBG": 0.10941,
+    "UK": 0.10941,
+    "WAW": 0.10941
+   },
+   "b3-256": {
+    "BHS": 1.75077,
+    "DE": 1.75077,
+    "GRA": 1.75077,
+    "MIL": 1.75077,
+    "PAR": 1.75077,
+    "RBX": 1.75077,
+    "SBG": 1.75077,
+    "UK": 1.75077,
+    "WAW": 1.75077
+   },
+   "b3-32": {
+    "BHS": 0.21882,
+    "DE": 0.21882,
+    "GRA": 0.21882,
+    "MIL": 0.21882,
+    "PAR": 0.21882,
+    "RBX": 0.21882,
+    "SBG": 0.21882,
+    "UK": 0.21882,
+    "WAW": 0.21882
+   },
+   "b3-512": {
+    "BHS": 3.50154,
+    "DE": 3.50154,
+    "GRA": 3.50154,
+    "MIL": 3.50154,
+    "PAR": 3.50154,
+    "RBX": 3.50154,
+    "SBG": 3.50154,
+    "UK": 3.50154,
+    "WAW": 3.50154
+   },
+   "b3-64": {
+    "BHS": 0.43764,
+    "DE": 0.43764,
+    "GRA": 0.43764,
+    "MIL": 0.43764,
+    "PAR": 0.43764,
+    "RBX": 0.43764,
+    "SBG": 0.43764,
+    "UK": 0.43764,
+    "WAW": 0.43764
+   },
+   "b3-640": {
+    "BHS": 4.37639,
+    "DE": 4.37639,
+    "GRA": 4.37639,
+    "MIL": 4.37639,
+    "PAR": 4.37639,
+    "RBX": 4.37639,
+    "SBG": 4.37639,
+    "UK": 4.37639,
+    "WAW": 4.37639
+   },
+   "b3-8": {
+    "BHS": 0.05476,
+    "DE": 0.05476,
+    "GRA": 0.05476,
+    "MIL": 0.05476,
+    "PAR": 0.05476,
+    "RBX": 0.05476,
+    "SBG": 0.05476,
+    "UK": 0.05476,
+    "WAW": 0.05476
+   },
+   "c3-128": {
+    "BHS": 1.56254,
+    "DE": 1.56254,
+    "GRA": 1.56254,
+    "MIL": 1.56254,
+    "PAR": 1.56254,
+    "RBX": 1.56254,
+    "SBG": 1.56254,
+    "UK": 1.56254,
+    "WAW": 1.56254
+   },
+   "c3-16": {
+    "BHS": 0.19518,
+    "DE": 0.19518,
+    "GRA": 0.19518,
+    "MIL": 0.19518,
+    "PAR": 0.19518,
+    "RBX": 0.19518,
+    "SBG": 0.19518,
+    "UK": 0.19518,
+    "WAW": 0.19518
+   },
+   "c3-256": {
+    "BHS": 3.12401,
+    "DE": 3.12401,
+    "GRA": 3.12401,
+    "MIL": 3.12401,
+    "PAR": 3.12401,
+    "RBX": 3.12401,
+    "SBG": 3.12401,
+    "UK": 3.12401,
+    "WAW": 3.12401
+   },
+   "c3-32": {
+    "BHS": 0.39037,
+    "DE": 0.39037,
+    "GRA": 0.39037,
+    "MIL": 0.39037,
+    "PAR": 0.39037,
+    "RBX": 0.39037,
+    "SBG": 0.39037,
+    "UK": 0.39037,
+    "WAW": 0.39037
+   },
+   "c3-320": {
+    "BHS": 3.90474,
+    "DE": 3.90474,
+    "GRA": 3.90474,
+    "MIL": 3.90474,
+    "PAR": 3.90474,
+    "RBX": 3.90474,
+    "SBG": 3.90474,
+    "UK": 3.90474,
+    "WAW": 3.90474
+   },
+   "c3-4": {
+    "BHS": 0.04888,
+    "DE": 0.04888,
+    "GRA": 0.04888,
+    "MIL": 0.04888,
+    "PAR": 0.04888,
+    "RBX": 0.04888,
+    "SBG": 0.04888,
+    "UK": 0.04888,
+    "WAW": 0.04888
+   },
+   "c3-64": {
+    "BHS": 0.78084,
+    "DE": 0.78084,
+    "GRA": 0.78084,
+    "MIL": 0.78084,
+    "PAR": 0.78084,
+    "RBX": 0.78084,
+    "SBG": 0.78084,
+    "UK": 0.78084,
+    "WAW": 0.78084
+   },
+   "c3-8": {
+    "BHS": 0.09765,
+    "DE": 0.09765,
+    "GRA": 0.09765,
+    "MIL": 0.09765,
+    "PAR": 0.09765,
+    "RBX": 0.09765,
+    "SBG": 0.09765,
+    "UK": 0.09765,
+    "WAW": 0.09765
+   },
+   "d2-2": {
+    "BHS": 0.01112,
+    "DE": 0.01112,
+    "GRA": 0.01112,
+    "RBX": 0.01112,
+    "SBG": 0.01112,
+    "UK": 0.01112,
+    "WAW": 0.01112
+   },
+   "d2-4": {
+    "BHS": 0.02203,
+    "DE": 0.02203,
+    "GRA": 0.02203,
+    "RBX": 0.02203,
+    "SBG": 0.02203,
+    "UK": 0.02203,
+    "WAW": 0.02203
+   },
+   "d2-8": {
+    "BHS": 0.03979,
+    "DE": 0.03979,
+    "GRA": 0.03979,
+    "RBX": 0.03979,
+    "SBG": 0.03979,
+    "UK": 0.03979,
+    "WAW": 0.03979
+   },
+   "r3-1024": {
+    "BHS": 4.5304,
+    "DE": 4.5304,
+    "GRA": 4.5304,
+    "MIL": 4.5304,
+    "PAR": 4.5304,
+    "RBX": 4.5304,
+    "SBG": 4.5304,
+    "UK": 4.5304,
+    "WAW": 4.5304
+   },
+   "r3-128": {
+    "BHS": 0.56683,
+    "DE": 0.56683,
+    "GRA": 0.56683,
+    "MIL": 0.56683,
+    "PAR": 0.56683,
+    "RBX": 0.56683,
+    "SBG": 0.56683,
+    "UK": 0.56683,
+    "WAW": 0.56683
+   },
+   "r3-16": {
+    "BHS": 0.07091,
+    "DE": 0.07091,
+    "GRA": 0.07091,
+    "MIL": 0.07091,
+    "PAR": 0.07091,
+    "RBX": 0.07091,
+    "SBG": 0.07091,
+    "UK": 0.07091,
+    "WAW": 0.07091
+   },
+   "r3-256": {
+    "BHS": 1.1326,
+    "DE": 1.1326,
+    "GRA": 1.1326,
+    "MIL": 1.1326,
+    "PAR": 1.1326,
+    "RBX": 1.1326,
+    "SBG": 1.1326,
+    "UK": 1.1326,
+    "WAW": 1.1326
+   },
+   "r3-32": {
+    "BHS": 0.1416,
+    "DE": 0.1416,
+    "GRA": 0.1416,
+    "MIL": 0.1416,
+    "PAR": 0.1416,
+    "RBX": 0.1416,
+    "SBG": 0.1416,
+    "UK": 0.1416,
+    "WAW": 0.1416
+   },
+   "r3-512": {
+    "BHS": 2.2652,
+    "DE": 2.2652,
+    "GRA": 2.2652,
+    "MIL": 2.2652,
+    "PAR": 2.2652,
+    "RBX": 2.2652,
+    "SBG": 2.2652,
+    "UK": 2.2652,
+    "WAW": 2.2652
+   },
+   "r3-64": {
+    "BHS": 0.2832,
+    "DE": 0.2832,
+    "GRA": 0.2832,
+    "MIL": 0.2832,
+    "PAR": 0.2832,
+    "RBX": 0.2832,
+    "SBG": 0.2832,
+    "UK": 0.2832,
+    "WAW": 0.2832
+   }
+  },
+  "types": {
+   "b3-128": {
+    "vcpus": 32,
+    "memory_gb": 128,
+    "shared": false
+   },
+   "b3-16": {
+    "vcpus": 4,
+    "memory_gb": 16,
+    "shared": false
+   },
+   "b3-256": {
+    "vcpus": 64,
+    "memory_gb": 256,
+    "shared": false
+   },
+   "b3-32": {
+    "vcpus": 8,
+    "memory_gb": 32,
+    "shared": false
+   },
+   "b3-512": {
+    "vcpus": 128,
+    "memory_gb": 512,
+    "shared": false
+   },
+   "b3-64": {
+    "vcpus": 16,
+    "memory_gb": 64,
+    "shared": false
+   },
+   "b3-640": {
+    "vcpus": 160,
+    "memory_gb": 640,
+    "shared": false
+   },
+   "b3-8": {
+    "vcpus": 2,
+    "memory_gb": 8,
+    "shared": false
+   },
+   "c3-128": {
+    "vcpus": 64,
+    "memory_gb": 128,
+    "shared": false
+   },
+   "c3-16": {
+    "vcpus": 8,
+    "memory_gb": 16,
+    "shared": false
+   },
+   "c3-256": {
+    "vcpus": 128,
+    "memory_gb": 256,
+    "shared": false
+   },
+   "c3-32": {
+    "vcpus": 16,
+    "memory_gb": 32,
+    "shared": false
+   },
+   "c3-320": {
+    "vcpus": 160,
+    "memory_gb": 320,
+    "shared": false
+   },
+   "c3-4": {
+    "vcpus": 2,
+    "memory_gb": 4,
+    "shared": false
+   },
+   "c3-64": {
+    "vcpus": 32,
+    "memory_gb": 64,
+    "shared": false
+   },
+   "c3-8": {
+    "vcpus": 4,
+    "memory_gb": 8,
+    "shared": false
+   },
+   "d2-2": {
+    "vcpus": 1,
+    "memory_gb": 2,
+    "shared": true
+   },
+   "d2-4": {
+    "vcpus": 2,
+    "memory_gb": 4,
+    "shared": true
+   },
+   "d2-8": {
+    "vcpus": 4,
+    "memory_gb": 8,
+    "shared": true
+   },
+   "r3-1024": {
+    "vcpus": 128,
+    "memory_gb": 1024,
+    "shared": false
+   },
+   "r3-128": {
+    "vcpus": 16,
+    "memory_gb": 128,
+    "shared": false
+   },
+   "r3-16": {
+    "vcpus": 2,
+    "memory_gb": 16,
+    "shared": false
+   },
+   "r3-256": {
+    "vcpus": 32,
+    "memory_gb": 256,
+    "shared": false
+   },
+   "r3-32": {
+    "vcpus": 4,
+    "memory_gb": 32,
+    "shared": false
+   },
+   "r3-512": {
+    "vcpus": 64,
+    "memory_gb": 512,
+    "shared": false
+   },
+   "r3-64": {
+    "vcpus": 8,
+    "memory_gb": 64,
+    "shared": false
+   }
+  }
  }
 }

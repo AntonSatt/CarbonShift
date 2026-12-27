@@ -2,13 +2,15 @@
 
 Usage: python scripts/update_prices.py
 
-AWS and Azure publish their list prices openly, so no account or key is needed.
-Google requires a key and is not included yet. Prices are for Linux, on demand,
+AWS, Azure, Scaleway and OVHcloud publish their list prices openly, so no account or key
+is needed. Google requires a key and is not included yet. Euro prices are converted with
+the daily rate of the European Central Bank. Prices are for Linux, on demand,
 on shared hardware, in US dollars per hour, without tax.
 """
 
 import csv
 import json
+import re
 import sys
 from collections.abc import Iterator
 from datetime import date
@@ -23,10 +25,16 @@ TARGET = Path(__file__).parent.parent / "src/carbonshift/core/data/prices/server
 AWS = "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEC2/current"
 AZURE = "https://prices.azure.com/api/retail/prices"
 AWS_WORDS = ('"OnDemand"', '"Shared"', '"Linux"', '"Used"')
+SCALEWAY = "https://api.scaleway.com/product-catalog/v2alpha1/public-catalog/products"
+OVHCLOUD = "https://eu.api.ovh.com/v1/order/catalog/public/cloud"
+OVHCLOUD_FAMILIES = ("b3-", "c3-", "r3-", "d2-")
+OVHCLOUD_THREE_ZONES = ("PAR", "MIL")
+EURO = "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml"
 MAX_CHANGE = 0.5
 MAX_MISSING = 0.05
 
 Prices = dict[str, dict[str, float]]
+Types = dict[str, dict[str, float | bool]]
 
 
 def main() -> None:
@@ -40,6 +48,14 @@ def main() -> None:
                 azure(client),
             ),
         }
+        rate = dollars_per_euro(client)
+        types: dict[str, Types] = {}
+        for provider, fetch, name, url in (
+            ("scaleway", scaleway, "Scaleway", "https://www.scaleway.com/en/pricing/"),
+            ("ovhcloud", ovhcloud, "OVHcloud", "https://www.ovhcloud.com/en/public-cloud/prices/"),
+        ):
+            prices, types[provider] = fetch(client, rate)
+            fetched[provider] = (name, url, prices)
     for provider, (_, _, prices) in fetched.items():
         check(provider, old.get(provider, {}).get("hourly", {}), prices)
 
@@ -50,6 +66,8 @@ def main() -> None:
         }
         for provider, (name, url, prices) in fetched.items()
     }
+    for provider, found in types.items():
+        data[provider]["types"] = dict(sorted(found.items()))
     TARGET.write_text(json.dumps(data, indent=1) + "\n", encoding="utf-8")
 
 
@@ -120,6 +138,83 @@ def is_plain_azure_server(item: dict[str, str | float]) -> bool:
         and float(item["unitPrice"]) > 0
         and not any(word in name for word in special)
     )
+
+
+def dollars_per_euro(client: httpx.Client) -> float:
+    match = re.search(r"currency='USD' rate='([\d.]+)'", client.get(EURO).text)
+    if match is None or not 0.5 < float(match[1]) < 2:
+        raise SystemExit("No usable exchange rate")
+    return float(match[1])
+
+
+def scaleway(client: httpx.Client, rate: float) -> tuple[Prices, Types]:
+    """The cheapest zone of each region, for x64 servers without GPU or Windows."""
+    products: list[dict] = []
+    page = 1
+    while True:
+        params = {"product_types": "instance", "page_size": 100, "page": page}
+        answer = client.get(SCALEWAY, params=params).raise_for_status().json()
+        products += answer["products"]
+        if not answer["products"] or len(products) >= answer["total_count"]:
+            break
+        page += 1
+
+    prices: Prices = {}
+    types: Types = {}
+    for product in products:
+        hardware = product["properties"].get("hardware") or {}
+        cpu, name = hardware.get("cpu") or {}, product["product"]
+        region = product["locality"].get("zone", "").rpartition("-")[0]
+        price = product["price"]["retail_price"]
+        euros = price["units"] + price["nanos"] / 1e9
+        if (
+            product["status"] != "general_availability"
+            or product["unit_of_measure"] != {"unit": "hour", "size": 1}
+            or price["currency_code"] != "EUR"
+            or region not in REGION_ZONES["scaleway"]
+            or cpu.get("arch") != "x64"
+            or hardware.get("gpu")
+            or name.endswith("-WIN")
+            or euros <= 0
+        ):
+            continue
+        types[name] = {
+            "vcpus": cpu["virtual"]["count"],
+            "memory_gb": round(hardware["ram"]["size"] / 2**30, 1),
+            "shared": bool(cpu.get("shared")),
+        }
+        regions = prices.setdefault(name, {})
+        regions[region] = min(round(euros * rate, 5), regions.get(region, float("inf")))
+    return prices, types
+
+
+def ovhcloud(client: httpx.Client, rate: float) -> tuple[Prices, Types]:
+    """The same price in all regions, except those with three zones."""
+    catalog = client.get(OVHCLOUD, params={"ovhSubsidiary": "IE"}).raise_for_status().json()
+    if catalog["locale"]["currencyCode"] != "EUR":
+        raise SystemExit("ovhcloud: expected prices in euro")
+    plans = {plan["planCode"]: plan for plan in catalog["addons"]}
+
+    prices: Prices = {}
+    types: Types = {}
+    for code, plan in plans.items():
+        name, _, kind = code.partition(".")
+        if not name.startswith(OVHCLOUD_FAMILIES) or kind != "consumption":
+            continue
+        technical = plan["blobs"]["technical"]
+        if technical["os"]["family"] != "linux" or "gpu" in technical:
+            continue
+        types[name] = {
+            "vcpus": technical["cpu"]["cores"],
+            "memory_gb": technical["memory"]["size"],
+            "shared": name.startswith("d2-"),
+        }
+        for region in REGION_ZONES["ovhcloud"]:
+            regional = f"{code}.3AZ" if region in OVHCLOUD_THREE_ZONES else code
+            if regional in plans:
+                euros = plans[regional]["pricings"][0]["price"] / 1e8
+                prices.setdefault(name, {})[region] = round(euros * rate, 5)
+    return prices, types
 
 
 def check(provider: str, old: Prices, new: Prices) -> None:

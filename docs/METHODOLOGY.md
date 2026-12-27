@@ -63,6 +63,8 @@ Energy (kWh)  = Average Watts × vCPU Count × Hours / 1000
 
 These are averages across all microarchitectures used by each provider. When we can identify the specific CPU (e.g., Intel Cascade Lake, AMD EPYC), we use per-architecture values instead for better accuracy. Per-architecture coefficients are maintained by the [CCF coefficients project](https://github.com/cloud-carbon-footprint/cloud-carbon-coefficients).
 
+Scaleway and OVHcloud have no figures of their own, so they use the average of the three.
+
 **Where do these numbers come from?**
 
 [SPECpower_ssj2008](https://www.spec.org/power_ssj2008/) is the industry-standard server energy efficiency benchmark with 16+ years of data. It measures real server power consumption at 10 load levels (0% to 100%). CCF groups these results by CPU microarchitecture and extracts idle and peak power per chip, then divides by core count to get per-vCPU values.
@@ -148,6 +150,8 @@ PUE represents data center overhead — cooling, lighting, security, networking 
 |---|---|---|---|
 | AWS | 1.14 | Most regions, 1.06 to 1.46 | [AWS](https://sustainability.aboutamazon.com/products-services/aws-cloud) |
 | GCP | 1.09 | Where Google runs its own campus | [Google](https://datacenters.google/efficiency) |
+| OVHcloud | 1.24 | Gravelines and Limburg | [OVHcloud, financial year 2025](https://www.ovhcloud.com/sites/default/files/external_files/kpis_fy25.pdf) |
+| Scaleway | 1.37 | None used | Average for 2024 from a secondary source, not checked with Scaleway |
 | Azure | 1.17 | None published per region | [Microsoft](https://datacenters.microsoft.com/sustainability/efficiency/) |
 
 We use the regional figure when there is one and the global figure otherwise. The values are in `core/data/pue.py`.
@@ -219,7 +223,7 @@ Only servers can be translated between clouds so far. If a workload also has dat
 
 ### Prices
 
-Server prices for AWS and Azure are the providers' public list prices per region, fetched every week: Linux, on demand, shared hardware, US dollars, without tax or discounts. A type that is not sold in a region gets no price. Google requires a key for its price list, so those prices are still approximate. Other resources, such as storage and databases, use approximate prices.
+Server prices for AWS, Azure, Scaleway and OVHcloud are the providers' public list prices per region, fetched every week: Linux, on demand, shared hardware, US dollars, without tax or discounts. A type that is not sold in a region gets no price. Euro prices are converted with the daily rate of the European Central Bank, and Scaleway uses the cheapest zone in each region. Google requires a key for its price list, so those prices are still approximate. Other resources, such as storage and databases, use approximate prices.
 
 ---
 
@@ -244,6 +248,10 @@ Every total comes with a low and a high value:
 - **Embodied emissions:** 50% lower or higher, since manufacturing data for servers is rough.
 
 The grid, PUE and power model are not part of the range. The same guess applies to every region, so two overlapping ranges can still have a clear winner: the workload is the same in both places.
+
+### Checked against another model
+
+Scaleway publishes its own estimate for each server. On 2026-12-27, two of its three servers that we compared in Paris fell within our range (`STANDARD3-X8C-32G` 1.6 to 2.2 kg a month, ours 2.7 with a range of 1.5 to 3.9). The smallest one, `DEV1-S`, was lower in one zone (0.2 kg, our range 0.3 to 0.9). In Warsaw our figures were two to three times higher than Scaleway's. We have not found out why; a different figure for the Polish grid is likely.
 
 **Our goal:** Be directionally correct — accurate enough to compare regions, identify high-impact optimizations, and track trends over time. Not to produce audit-grade numbers.
 

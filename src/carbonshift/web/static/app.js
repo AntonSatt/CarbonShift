@@ -2,8 +2,9 @@ import { asText, byChoice, colour, dollars, isEU, kilometres, kilos, rank } from
 import { strip } from "./plan.js";
 
 const $ = (id) => document.getElementById(id);
-const CLOUDS = { aws: "AWS", azure: "Azure", gcp: "Google" };
-const CLOUD_CHOICES = ["All", ...Object.values(CLOUDS)];
+const CLOUDS = { aws: "AWS", azure: "Azure", gcp: "Google", scaleway: "Scaleway", ovhcloud: "OVHcloud" };
+const EUROPEAN = "European";
+const CLOUD_CHOICES = ["All", "AWS", "Azure", "Google", EUROPEAN];
 const SORTS = ["Balanced", "Carbon", "Cost"];
 const INPUTS = ["Servers", "Terraform plan"];
 const SMALL_CARBON_KG = 5;
@@ -11,6 +12,8 @@ const DEFAULTS = {
   aws: ["eu-central-1", "m5.large"],
   azure: ["germanywestcentral", "Standard_D2s_v5"],
   gcp: ["europe-west3", "e2-standard-2"],
+  scaleway: ["pl-waw", "POP2-2C-8G"],
+  ovhcloud: ["DE", "b3-8"],
 };
 
 const [map, options] = await Promise.all([load("map.json"), load("api/options")]).catch((error) => {
@@ -196,6 +199,9 @@ function choose(place) {
   if (result) draw();
 }
 
+const inCloud = (p) =>
+  state.cloud === "All" || (state.cloud === EUROPEAN ? isEU(p.owner_country) : CLOUDS[p.provider] === state.cloud);
+
 function draw() {
   saveToAddress();
   const today = result.current;
@@ -204,7 +210,7 @@ function draw() {
     (p) =>
       key(p) in visible &&
       (usesPlan() || cost(p) !== null) &&
-      (state.cloud === "All" || CLOUDS[p.provider] === state.cloud) &&
+      inCloud(p) &&
       (!$("eu").checked || isEU(p.country)),
   );
   const distance = distanceToUsers();

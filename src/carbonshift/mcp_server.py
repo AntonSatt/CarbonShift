@@ -29,7 +29,8 @@ server = MCPServer(
         "The numbers are estimates: mention the range (low and high) and the grid data source. "
         "Say so when a saving is small. A missing cost means there is no comparable price, "
         "never that it is free. AWS and Azure prices are "
-        "list prices, Google prices are approximate: see server_prices."
+        "list prices, Google prices are approximate: see server_prices. "
+        "owner_country tells whose laws the provider answers to, wherever the servers are."
     ),
 )
 

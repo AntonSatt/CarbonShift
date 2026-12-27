@@ -1,6 +1,6 @@
 """List prices for servers, per type and region.
 
-AWS and Azure are fetched by scripts/update_prices.py. Google needs a key, so its prices
+All but Google are fetched by scripts/update_prices.py. Google needs a key, so its prices
 are still approximate: a baseline from pricing.py, adjusted per region.
 """
 
@@ -15,6 +15,11 @@ _FETCHED = json.loads(
 )
 _FETCHED_HOURLY: dict[str, dict[str, dict[str, float]]] = {
     provider: data["hourly"] for provider, data in _FETCHED.items()
+}
+
+# Server types of the providers whose price list also describes them
+FETCHED_TYPES: dict[str, dict[str, dict[str, float]]] = {
+    provider: data["types"] for provider, data in _FETCHED.items() if "types" in data
 }
 
 PRICE_SOURCES: dict[str, PriceSource] = {
