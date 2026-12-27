@@ -147,12 +147,22 @@ carbonshift scan --terraform plan.json --live
 
 ### GitHub Actions
 
-A ready-made action is planned. Until then, install CarbonShift in the job and run it on the plan:
+Comments on the pull request with what the plan emits and costs, and fails above a budget:
 
 ```yaml
-- run: pip install "git+https://github.com/AntonSatt/CarbonShift"
-- run: carbonshift scan --terraform plan.json --format markdown --threshold 100 >> "$GITHUB_STEP_SUMMARY"
+permissions:
+  contents: read
+  pull-requests: write
+
+steps:
+  # ... terraform plan -out tfplan && terraform show -json tfplan > plan.json
+  - uses: AntonSatt/CarbonShift/action@main
+    with:
+      plan: plan.json
+      carbon_budget: 100 # kg CO2e a month, optional
 ```
+
+With `terraform_json_before` and `terraform_json_after` instead of `plan`, it shows the difference between two plans.
 
 ### Docker
 
