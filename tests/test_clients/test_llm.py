@@ -3,7 +3,7 @@
 from unittest.mock import MagicMock, patch
 
 from carbonshift.core.clients.llm import LLMClient
-from carbonshift.core.models import CloudProvider, ScanResult
+from carbonshift.core.models import ScanResult
 
 
 class TestLLMClient:
@@ -35,9 +35,7 @@ class TestLLMClient:
         )
 
         mock_response = MagicMock()
-        mock_response.json.return_value = {
-            "content": [{"text": "Here are 3 recommendations..."}]
-        }
+        mock_response.json.return_value = {"content": [{"text": "Here are 3 recommendations..."}]}
         mock_response.raise_for_status = MagicMock()
 
         with patch("carbonshift.core.clients.llm.httpx") as mock_httpx:
@@ -58,7 +56,6 @@ class TestLLMClient:
             resource_count=3,
         )
 
-        mock_fail = MagicMock(side_effect=Exception("API error"))
         mock_success = MagicMock()
         mock_success.json.return_value = {
             "choices": [{"message": {"content": "OpenAI suggestions..."}}]

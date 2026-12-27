@@ -18,8 +18,7 @@ from carbonshift.core.models import (
 from carbonshift.scanners.base import CloudScannerBase
 
 _IMPORT_MSG = (
-    "Google Cloud SDK is required for GCP scanning. "
-    "Install it with: pip install 'carbonshift[gcp]'"
+    "Google Cloud SDK is required for GCP scanning. Install it with: pip install 'carbonshift[gcp]'"
 )
 
 
@@ -75,7 +74,9 @@ class GCPScanner(CloudScannerBase):
                     if inst.status != "RUNNING":
                         continue
                     # Extract machine type name from URL
-                    machine_type = inst.machine_type.split("/")[-1] if inst.machine_type else "e2-standard-2"
+                    machine_type = (
+                        inst.machine_type.split("/")[-1] if inst.machine_type else "e2-standard-2"
+                    )
                     spec = GCP_INSTANCE_TYPES.get(machine_type)
                     resources.append(
                         ResourceSpec(
@@ -113,7 +114,9 @@ class GCPScanner(CloudScannerBase):
                     continue
                 for disk in response.disks:
                     disk_type = (disk.type_ or "").split("/")[-1]
-                    storage_type = StorageType.HDD if "standard" in disk_type.lower() else StorageType.SSD
+                    storage_type = (
+                        StorageType.HDD if "standard" in disk_type.lower() else StorageType.SSD
+                    )
                     resources.append(
                         ResourceSpec(
                             name=disk.name or "persistent-disk",

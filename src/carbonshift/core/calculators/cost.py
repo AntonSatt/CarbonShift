@@ -103,7 +103,9 @@ def _try_live_pricing(
     """Attempt live pricing lookup. Returns None on failure."""
     try:
         result = pricing_client.get_compute_hourly(
-            spec.provider.value, spec.region, spec.instance_type  # type: ignore[arg-type]
+            spec.provider.value,
+            spec.region,
+            spec.instance_type,  # type: ignore[arg-type]
         )
         if result.source == "live" and result.hourly_usd > 0:
             monthly_usd = result.hourly_usd * HOURS_PER_MONTH

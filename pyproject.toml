@@ -67,3 +67,8 @@ pythonpath = ["src"]
 [tool.mypy]
 python_version = "3.10"
 strict = true
+
+# Optional cloud SDKs, only installed by those who scan live accounts
+[[tool.mypy.overrides]]
+module = ["boto3.*", "azure.*", "google.*"]
+ignore_missing_imports = true

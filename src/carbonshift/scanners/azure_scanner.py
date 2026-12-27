@@ -7,6 +7,7 @@ Auth: Uses DefaultAzureCredential. Set AZURE_SUBSCRIPTION_ID env var.
 from __future__ import annotations
 
 import os
+from typing import Any
 
 from carbonshift.core.data.instance_types import AZURE_INSTANCE_TYPES
 from carbonshift.core.models import (
@@ -18,8 +19,7 @@ from carbonshift.core.models import (
 from carbonshift.scanners.base import CloudScannerBase
 
 _IMPORT_MSG = (
-    "Azure SDK is required for Azure scanning. "
-    "Install it with: pip install 'carbonshift[azure]'"
+    "Azure SDK is required for Azure scanning. Install it with: pip install 'carbonshift[azure]'"
 )
 
 
@@ -27,9 +27,7 @@ class AzureScanner(CloudScannerBase):
     """Discover running Azure resources using the Azure SDK."""
 
     def __init__(self, subscription_id: str = "") -> None:
-        self.subscription_id = subscription_id or os.environ.get(
-            "AZURE_SUBSCRIPTION_ID", ""
-        )
+        self.subscription_id = subscription_id or os.environ.get("AZURE_SUBSCRIPTION_ID", "")
         _check_azure_imports()
 
     def is_configured(self) -> bool:
@@ -49,8 +47,6 @@ class AzureScanner(CloudScannerBase):
     def discover_resources(self) -> list[ResourceSpec]:
         """Discover all supported Azure resources in the subscription."""
         from azure.identity import DefaultAzureCredential
-        from azure.mgmt.compute import ComputeManagementClient
-        from azure.mgmt.resource import ResourceManagementClient
 
         credential = DefaultAzureCredential()
         resources: list[ResourceSpec] = []
@@ -61,11 +57,11 @@ class AzureScanner(CloudScannerBase):
 
         return resources
 
-    def _discover_vms(self, credential: object) -> list[ResourceSpec]:
+    def _discover_vms(self, credential: Any) -> list[ResourceSpec]:
         """Discover running Virtual Machines."""
         from azure.mgmt.compute import ComputeManagementClient
 
-        compute = ComputeManagementClient(credential, self.subscription_id)  # type: ignore[arg-type]
+        compute = ComputeManagementClient(credential, self.subscription_id)
         resources = []
         try:
             for vm in compute.virtual_machines.list_all():
@@ -89,18 +85,18 @@ class AzureScanner(CloudScannerBase):
             pass
         return resources
 
-    def _discover_disks(self, credential: object) -> list[ResourceSpec]:
+    def _discover_disks(self, credential: Any) -> list[ResourceSpec]:
         """Discover Managed Disks."""
         from azure.mgmt.compute import ComputeManagementClient
 
-        compute = ComputeManagementClient(credential, self.subscription_id)  # type: ignore[arg-type]
+        compute = ComputeManagementClient(credential, self.subscription_id)
         resources = []
         try:
             for disk in compute.disks.list():
                 region = (disk.location or "eastus").replace(" ", "").lower()
                 size_gb = disk.disk_size_gb or 128
                 sku = disk.sku.name if disk.sku else "StandardSSD_LRS"
-                storage_type = StorageType.HDD if "Standard_LRS" == sku else StorageType.SSD
+                storage_type = StorageType.HDD if sku == "Standard_LRS" else StorageType.SSD
                 resources.append(
                     ResourceSpec(
                         name=disk.name or "managed-disk",
@@ -116,12 +112,12 @@ class AzureScanner(CloudScannerBase):
             pass
         return resources
 
-    def _discover_storage_accounts(self, credential: object) -> list[ResourceSpec]:
+    def _discover_storage_accounts(self, credential: Any) -> list[ResourceSpec]:
         """Discover Storage Accounts."""
         try:
             from azure.mgmt.storage import StorageManagementClient
 
-            storage = StorageManagementClient(credential, self.subscription_id)  # type: ignore[arg-type]
+            storage = StorageManagementClient(credential, self.subscription_id)
             resources = []
             for account in storage.storage_accounts.list():
                 region = (account.location or "eastus").replace(" ", "").lower()

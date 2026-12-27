@@ -2,10 +2,6 @@
 
 from unittest.mock import MagicMock, patch
 
-import pytest
-
-from carbonshift.core.models import CloudProvider, ResourceType
-
 
 class TestGCPScanner:
     def test_not_configured_without_project(self):

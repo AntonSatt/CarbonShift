@@ -128,7 +128,9 @@ class TestPricingClient:
             assert result.source == "static"
 
     def test_env_var_config(self):
-        with patch.dict("os.environ", {"AWS_PRICING_REGION": "eu-west-1", "GCP_BILLING_API_KEY": "test-key"}):
+        with patch.dict(
+            "os.environ", {"AWS_PRICING_REGION": "eu-west-1", "GCP_BILLING_API_KEY": "test-key"}
+        ):
             client = PricingClient()
             assert client.aws_pricing_region == "eu-west-1"
             assert client.gcp_billing_api_key == "test-key"

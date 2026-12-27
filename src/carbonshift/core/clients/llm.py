@@ -89,7 +89,7 @@ class LLMClient:
 
         content = data.get("content", [])
         if content and isinstance(content, list):
-            return content[0].get("text", "")
+            return str(content[0].get("text", ""))
         return None
 
     def _try_openai(self, prompt: str) -> str | None:
@@ -115,26 +115,27 @@ class LLMClient:
 
         choices = data.get("choices", [])
         if choices:
-            return choices[0].get("message", {}).get("content", "")
+            return str(choices[0].get("message", {}).get("content", ""))
         return None
 
 
 def _build_prompt(context: dict[str, object]) -> str:
     """Build the LLM prompt from scan context."""
-    return f"""You are a cloud sustainability consultant. Analyze the following cloud infrastructure carbon footprint data and provide actionable recommendations.
+    return f"""You are a cloud sustainability consultant. Analyze the following cloud \
+infrastructure carbon footprint data and provide actionable recommendations.
 
 ## Infrastructure Summary
-- Total carbon: {context.get('total_carbon_kg', 0):.2f} kg CO2e/month
-- Total energy: {context.get('total_kwh', 0):.2f} kWh/month
-- Total estimated cost: ${context.get('total_cost', 0):.2f}/month
-- Resource count: {context.get('resource_count', 0)}
-- Cloud provider(s): {context.get('providers', 'unknown')}
+- Total carbon: {context.get("total_carbon_kg", 0):.2f} kg CO2e/month
+- Total energy: {context.get("total_kwh", 0):.2f} kWh/month
+- Total estimated cost: ${context.get("total_cost", 0):.2f}/month
+- Resource count: {context.get("resource_count", 0)}
+- Cloud provider(s): {context.get("providers", "unknown")}
 
 ## Resource Breakdown
-{context.get('resource_summary', 'No resource details available.')}
+{context.get("resource_summary", "No resource details available.")}
 
 ## Top Emitters
-{context.get('top_emitters', 'No emitter data available.')}
+{context.get("top_emitters", "No emitter data available.")}
 
 ## Instructions
 Provide exactly 3 specific, actionable optimization recommendations. For each:
