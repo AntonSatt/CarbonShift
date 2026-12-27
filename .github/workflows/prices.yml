@@ -28,7 +28,7 @@ jobs:
         with:
           python-version: "3.13"
       - run: pip install -e ".[dev]"
-      - run: python scripts/update_prices.py 2>/dev/null | tee summary.txt
+      - run: python scripts/update_prices.py | tee summary.txt
         shell: bash
       - name: See if any price has changed
         id: diff
